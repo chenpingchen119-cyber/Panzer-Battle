@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>CYBER.TANK // 低时延多人坦克大战</title>
+  <title>CYBER.TANK // 赛博多人坦克大战</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
     onerror="var s=document.createElement('script');s.src='https://unpkg.com/@supabase/supabase-js@2';document.head.appendChild(s);">
   </script>
   <style>
     :root {
       --bg: #050711;
-      --panel: rgba(9, 14, 28, 0.88);
+      --panel: rgba(9, 14, 28, 0.9);
       --cyan: #00f3ff;
       --magenta: #ff00ea;
       --yellow: #fcee0a;
@@ -25,7 +25,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: radial-gradient(circle at 50% 18%, #0d1630 0%, var(--bg) 78%);
+      background: radial-gradient(circle at 50% 18%, #0e1836 0%, var(--bg) 78%);
       color: #e8fbff;
       font-family: var(--mono);
       user-select: none;
@@ -41,8 +41,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: rgba(5, 9, 20, 0.94);
-      border-bottom: 1px solid rgba(0, 243, 255, 0.32);
+      background: rgba(5, 9, 20, 0.95);
+      border-bottom: 1px solid rgba(0, 243, 255, 0.35);
       font-size: 12px;
       gap: 8px;
     }
@@ -86,12 +86,6 @@
       white-space: nowrap;
     }
 
-    .badge.host {
-      border-color: rgba(255, 0, 234, 0.65);
-      color: var(--magenta);
-      background: rgba(255, 0, 234, 0.12);
-    }
-
     .top-btns {
       display: flex;
       align-items: center;
@@ -99,7 +93,7 @@
     }
 
     .btn {
-      padding: 5px 10px;
+      padding: 5px 9px;
       background: rgba(0, 243, 255, 0.1);
       border: 1px solid rgba(0, 243, 255, 0.45);
       color: var(--cyan);
@@ -131,7 +125,7 @@
     .btn.warn {
       border-color: rgba(252, 238, 10, 0.65);
       color: var(--yellow);
-      background: rgba(252, 238, 10, 0.08);
+      background: rgba(252, 238, 10, 0.1);
     }
 
     .btn.warn:hover {
@@ -154,11 +148,12 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      border: 2px solid rgba(0, 243, 255, 0.5);
-      box-shadow: 0 0 28px rgba(0, 243, 255, 0.16), inset 0 0 20px rgba(0, 0, 0, 0.8);
+      border: 2px solid rgba(0, 243, 255, 0.55);
+      box-shadow: 0 0 30px rgba(0, 243, 255, 0.18), inset 0 0 22px rgba(0, 0, 0, 0.85);
       background: #04060d;
       max-width: 100%;
       max-height: 100%;
+      overflow: hidden;
     }
 
     canvas#game {
@@ -169,7 +164,34 @@
       background: #050811;
     }
 
-    /* 击杀与事件播报 */
+    /* 连杀全息横幅 */
+    .streak-banner {
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.9);
+      padding: 6px 18px;
+      background: linear-gradient(90deg, rgba(255,0,68,0.15), rgba(255,0,234,0.35), rgba(255,0,68,0.15));
+      border-top: 1px solid var(--yellow);
+      border-bottom: 1px solid var(--yellow);
+      color: var(--yellow);
+      font-weight: 800;
+      font-size: 14px;
+      letter-spacing: 2px;
+      text-shadow: 0 0 12px rgba(252, 238, 10, 0.85);
+      pointer-events: none;
+      opacity: 0;
+      transition: all 0.22s ease;
+      white-space: nowrap;
+      z-index: 15;
+    }
+
+    .streak-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+    }
+
+    /* 击杀播报 */
     .kill-feed {
       position: absolute;
       top: 8px;
@@ -179,11 +201,12 @@
       gap: 4px;
       pointer-events: none;
       max-width: 280px;
+      z-index: 12;
     }
 
     .kill-item {
       padding: 4px 8px;
-      background: rgba(5, 8, 18, 0.82);
+      background: rgba(5, 8, 18, 0.84);
       border-right: 2px solid var(--magenta);
       font-size: 11px;
       color: #fff;
@@ -197,11 +220,11 @@
 
     /* 右侧边栏 */
     .sidebar {
-      width: 260px;
+      width: 265px;
       height: min(600px, calc(100vh - 64px));
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 8px;
       background: var(--panel);
       border: 1px solid rgba(0, 243, 255, 0.35);
       padding: 11px;
@@ -215,6 +238,9 @@
       border-bottom: 1px solid rgba(0, 243, 255, 0.22);
       padding-bottom: 4px;
       margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
 
     .row {
@@ -267,7 +293,7 @@
       background: rgba(255, 255, 255, 0.05);
       border: 1px solid rgba(0, 243, 255, 0.28);
       color: #fff;
-      font-size: 13px;
+      font-size: 12px;
       cursor: pointer;
     }
 
@@ -282,7 +308,7 @@
       flex-direction: column;
       gap: 5px;
       overflow-y: auto;
-      min-height: 95px;
+      min-height: 90px;
     }
 
     .lb-row {
@@ -302,13 +328,13 @@
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      max-width: 155px;
+      max-width: 160px;
     }
 
     .legend {
       font-size: 11px;
-      line-height: 1.55;
-      color: rgba(232, 251, 255, 0.78);
+      line-height: 1.5;
+      color: rgba(232, 251, 255, 0.8);
     }
 
     .legend span { color: var(--yellow); }
@@ -354,30 +380,34 @@
 
     .action-pad {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       align-items: flex-end;
       pointer-events: auto;
     }
 
-    .dash-btn {
-      width: 58px;
-      height: 58px;
+    .mini-btn {
+      width: 52px;
+      height: 52px;
       border-radius: 50%;
-      background: rgba(0, 243, 255, 0.2);
+      background: rgba(0, 243, 255, 0.18);
       border: 2px solid var(--cyan);
       color: var(--cyan);
       font-family: inherit;
       font-weight: 700;
-      font-size: 11px;
+      font-size: 10px;
     }
 
-    .dash-btn:active { background: var(--cyan); color: #050811; }
+    .mini-btn.mine {
+      border-color: var(--yellow);
+      color: var(--yellow);
+      background: rgba(252, 238, 10, 0.16);
+    }
 
     .fire-btn {
-      width: 74px;
-      height: 74px;
+      width: 72px;
+      height: 72px;
       border-radius: 50%;
-      background: rgba(255, 0, 68, 0.25);
+      background: rgba(255, 0, 68, 0.28);
       border: 2px solid var(--red);
       color: #fff;
       font-family: inherit;
@@ -413,12 +443,12 @@
         padding-top: 6px;
       }
       canvas#game {
-        width: min(96vw, calc((100vh - 220px) * 1.3333));
+        width: min(96vw, calc((100vh - 225px) * 1.3333));
       }
       .sidebar {
         width: 96vw;
         height: auto;
-        max-height: 150px;
+        max-height: 155px;
         flex-direction: row;
         flex-wrap: wrap;
       }
@@ -437,11 +467,11 @@
       <span class="badge" id="net-text">CONNECTING</span>
       <span class="badge" id="ping-badge">PING: --ms</span>
       <span class="badge" id="room-badge">ROOM: CYBER-MAIN</span>
-      <span class="badge" id="player-count">ONLINE: 1</span>
-      <span class="badge host" id="role-badge" style="display:none;">HOST // 房主</span>
+      <span class="badge" id="player-count">玩家: 1</span>
     </div>
     <div class="top-btns">
-      <button class="btn pink" id="btn-invite">复制联机链接（同房）</button>
+      <button class="btn pink" id="btn-invite">复制联机链接</button>
+      <button class="btn warn" id="btn-bgm">BGM: 开</button>
       <button class="btn" id="btn-sfx">音效: 开</button>
     </div>
   </header>
@@ -449,6 +479,7 @@
   <main class="main">
     <div class="arena-wrap">
       <canvas id="game" width="800" height="600"></canvas>
+      <div class="streak-banner" id="streak-banner">DOUBLE KILL // 双杀!</div>
       <div class="kill-feed" id="kill-feed"></div>
     </div>
 
@@ -470,20 +501,24 @@
       </div>
 
       <div>
-        <div class="sec-title">ROOM & TAUNT // 房间与表情</div>
+        <div class="sec-title">
+          <span>AI BOTS // 全员可召唤</span>
+          <span id="bot-count-label" style="color:#fcee0a;">0/6</span>
+        </div>
+        <div class="row" style="margin-bottom:6px;">
+          <button class="btn warn" id="btn-add-bot" style="flex:1;">+ 添加 AI 机器人</button>
+          <button class="btn" id="btn-clear-my-bots" title="移除我召唤的AI">清空我的AI</button>
+        </div>
         <div class="row" style="margin-bottom:6px;">
           <input class="inp" id="room-input" value="CYBER-MAIN" maxlength="18" />
-          <button class="btn" id="btn-switch-room">切换</button>
+          <button class="btn" id="btn-switch-room">切房</button>
+          <button class="btn pink" id="btn-new-map" title="刷新对称地图">新图</button>
         </div>
-        <div class="emoji-bar" style="margin-bottom:6px;">
+        <div class="emoji-bar">
           <button class="emoji-btn" data-emoji="🔥">🔥[1]</button>
           <button class="emoji-btn" data-emoji="😂">😂[2]</button>
           <button class="emoji-btn" data-emoji="😱">😱[3]</button>
           <button class="emoji-btn" data-emoji="GG">GG[4]</button>
-        </div>
-        <div class="row" id="host-tools" style="display:none;">
-          <button class="btn warn" id="btn-add-bot" style="flex:1;">+ AI 机器人</button>
-          <button class="btn pink" id="btn-new-map" style="flex:1;">新地图</button>
         </div>
       </div>
 
@@ -493,11 +528,11 @@
       </div>
 
       <div>
-        <div class="sec-title">INTEL // 趣味玩法指南</div>
+        <div class="sec-title">INTEL // 操作与新武器</div>
         <div class="legend">
-          <span>WASD/方向键</span>移动 | <span>空格</span>射击 | <span>Shift</span>氮气冲刺撞墙<br/>
-          <span>双子虫洞</span>瞬间传图 | <span>红油桶</span>打爆连锁AOE<br/>
-          武器箱: <span>RIC</span>跳弹 / <span>SPR</span>散弹 / <span>EMP</span>减速 / <span>SHD</span>护盾
+          <span>WASD</span>移动 | <span>空格</span>开火 | <span>Shift</span>冲刺撞墙 | <span>E</span>埋雷<br/>
+          <span>双子虫洞</span>瞬移偷袭 | <span>红油桶</span>打爆连锁 AOE<br/>
+          武器: <span>LSR</span>贯穿激光 / <span>RIC</span>跳弹 / <span>SPR</span>散弹 / <span>EMP</span>减速
         </div>
       </div>
     </aside>
@@ -512,7 +547,8 @@
       <div class="d-btn d-right" data-key="right">▶</div>
     </div>
     <div class="action-pad">
-      <button class="dash-btn" id="btn-touch-dash">DASH<br/>冲刺</button>
+      <button class="mini-btn mine" id="btn-touch-mine">MINE<br/>地雷</button>
+      <button class="mini-btn" id="btn-touch-dash">DASH<br/>冲刺</button>
       <button class="fire-btn" id="btn-touch-fire">FIRE<br/>开火</button>
     </div>
   </div>
@@ -522,7 +558,7 @@
   <script>
     (() => {
       // =====================================================================
-      // 已预填你的 Supabase 配置，无需建表，打开即进同一房间联机
+      // 已预填你的 Supabase 配置，无需建表，点击链接即进同一房间联机
       // =====================================================================
       const SUPABASE_URL = 'https://uhshuqkxmmiinryqsujh.supabase.co';
       const SUPABASE_ANON_KEY = 'sb_publishable_inprP8DwlqK1xj607ZUTmw_lBLwecUY';
@@ -535,28 +571,93 @@
       const W = COLS * TILE; // 800
       const H = ROWS * TILE; // 600
       const TANK_SIZE = 30;
+      const MAX_ROOM_BOTS = 6;
 
       const SPAWNS = [
         [1, 1], [18, 13], [18, 1], [1, 13],
         [9, 1], [10, 13], [1, 7], [18, 7]
       ];
 
-      // 对称双子虫洞坐标（格子坐标）
       const PORTALS = [
         { c: 3, r: 7, pairIdx: 1, color: '#00f3ff' },
         { c: 16, r: 7, pairIdx: 0, color: '#ff00ea' }
       ];
 
-      // ================== 1. Web Audio 复古合成音效 ==================
+      // ================== 1. Web Audio 赛博背景音乐 + 战斗音效 ==================
       let audioCtx = null;
       let sfxOn = true;
+      let bgmOn = true;
+      let bgmStarted = false;
+      let bgmStep = 0;
+
+      // D 小调赛博朋克合成器音序（16步循环，124 BPM）
+      const BASS_NOTES = [73.42, 73.42, 146.83, 73.42, 87.31, 87.31, 98.00, 110.00,
+                          73.42, 73.42, 146.83, 73.42, 110.00, 98.00, 87.31, 65.41];
+      const LEAD_NOTES = [293.66, 0, 349.23, 440.00, 0, 392.00, 349.23, 329.63,
+                          293.66, 0, 440.00, 523.25, 493.88, 0, 440.00, 349.23];
 
       function initAudio() {
         if (!audioCtx) {
           const AC = window.AudioContext || window.webkitAudioContext;
           if (AC) audioCtx = new AC();
         }
-        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(() => {});
+        }
+        if (!bgmStarted && audioCtx) {
+          bgmStarted = true;
+          startBgmLoop();
+        }
+      }
+
+      function startBgmLoop() {
+        // 124 BPM -> 每十六分音符约 121ms
+        setInterval(() => {
+          if (!bgmOn || !audioCtx || audioCtx.state !== 'running') return;
+          try {
+            const now = audioCtx.currentTime;
+            const step = bgmStep % 16;
+            bgmStep++;
+
+            // 1. 赛博脉冲低音 Bass
+            const bassFreq = BASS_NOTES[step];
+            if (bassFreq > 0) {
+              const osc = audioCtx.createOscillator();
+              const filter = audioCtx.createBiquadFilter();
+              const gain = audioCtx.createGain();
+              osc.type = 'sawtooth';
+              osc.frequency.setValueAtTime(bassFreq, now);
+
+              filter.type = 'lowpass';
+              filter.frequency.setValueAtTime(step % 4 === 0 ? 520 : 340, now);
+              filter.frequency.exponentialRampToValueAtTime(140, now + 0.11);
+
+              gain.gain.setValueAtTime(0.032, now);
+              gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+
+              osc.connect(filter);
+              filter.connect(gain);
+              gain.connect(audioCtx.destination);
+              osc.start(now);
+              osc.stop(now + 0.115);
+            }
+
+            // 2. 合成器主旋律 Lead
+            const leadFreq = LEAD_NOTES[step];
+            if (leadFreq > 0) {
+              const osc2 = audioCtx.createOscillator();
+              const gain2 = audioCtx.createGain();
+              osc2.type = 'triangle';
+              osc2.frequency.setValueAtTime(leadFreq, now);
+              gain2.gain.setValueAtTime(0.018, now);
+              gain2.gain.exponentialRampToValueAtTime(0.0008, now + 0.22);
+              osc2.connect(gain2);
+              gain2.connect(audioCtx.destination);
+              osc2.start(now);
+              osc2.stop(now + 0.225);
+            }
+          } catch (_) {}
+        }, 121);
       }
 
       function playSfx(type) {
@@ -578,6 +679,14 @@
             gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
             osc.start(now);
             osc.stop(now + 0.08);
+          } else if (type === 'laser') {
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(1250, now);
+            osc.frequency.exponentialRampToValueAtTime(180, now + 0.22);
+            gain.gain.setValueAtTime(0.09, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+            osc.start(now);
+            osc.stop(now + 0.22);
           } else if (type === 'dash') {
             osc.type = 'sawtooth';
             osc.frequency.setValueAtTime(220, now);
@@ -612,12 +721,22 @@
             osc.stop(now + 0.05);
           } else if (type === 'boom') {
             osc.type = 'sawtooth';
-            osc.frequency.setValueAtTime(160, now);
-            osc.frequency.exponentialRampToValueAtTime(24, now + 0.38);
-            gain.gain.setValueAtTime(0.15, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+            osc.frequency.setValueAtTime(165, now);
+            osc.frequency.exponentialRampToValueAtTime(22, now + 0.42);
+            gain.gain.setValueAtTime(0.16, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
             osc.start(now);
-            osc.stop(now + 0.38);
+            osc.stop(now + 0.42);
+          } else if (type === 'kill_fanfare') {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(523.25, now);
+            osc.frequency.setValueAtTime(659.25, now + 0.07);
+            osc.frequency.setValueAtTime(783.99, now + 0.14);
+            osc.frequency.setValueAtTime(1046.5, now + 0.21);
+            gain.gain.setValueAtTime(0.09, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+            osc.start(now);
+            osc.stop(now + 0.36);
           } else if (type === 'powerup') {
             osc.type = 'triangle';
             osc.frequency.setValueAtTime(440, now);
@@ -637,7 +756,6 @@
       const ctx = canvas.getContext('2d');
 
       const params = new URLSearchParams(window.location.search);
-      // 只要点击同一链接（默认无参数或相同 room 参数），全员自动进入同一个房间
       let roomId = sanitizeRoom(params.get('room') || DEFAULT_ROOM);
 
       const prefixes = ['幽灵', '霓虹', '量子', '重装', '零号', '脉冲', '极光', '暗影'];
@@ -658,13 +776,21 @@
       let destroyedTiles = {};
 
       let me = null;
-      const remotes = new Map();
-      const bots = new Map();
+      const remotes = new Map();    // 其他真人玩家
+      const myBots = new Map();     // 我召唤并托管的 AI 机器人
+      const remoteBots = new Map(); // 其他玩家召唤并同步过来的 AI 机器人
+
       const bullets = [];
+      const laserBeams = [];
+      const mines = [];
       const powerups = [];
       const particles = [];
+      const shockwaves = [];
+      const scorchMarks = [];
+      const floatingTexts = [];
       const afterimages = [];
       let shakeTime = 0;
+      let flashAlpha = 0;
 
       function sanitizeRoom(str) {
         return String(str || '').trim().replace(/[^a-zA-Z0-9_-]/g, '') || DEFAULT_ROOM;
@@ -678,6 +804,14 @@
         t._tid = setTimeout(() => t.classList.remove('show'), 2200);
       }
 
+      function showStreakBanner(text) {
+        const el = $('streak-banner');
+        el.textContent = text;
+        el.classList.add('show');
+        clearTimeout(el._tid);
+        el._tid = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
       function addKillFeed(text) {
         const box = $('kill-feed');
         const el = document.createElement('div');
@@ -686,6 +820,37 @@
         box.appendChild(el);
         if (box.children.length > 5) box.removeChild(box.firstChild);
         setTimeout(() => el.remove(), 4200);
+      }
+
+      function addFloatingText(x, y, text, color = '#ffffff') {
+        floatingTexts.push({ x, y, text, color, life: 0.95, maxLife: 0.95 });
+      }
+
+      function spawnKillExplosion(x, y, color) {
+        spawnParticles(x, y, color, 32, 210);
+        spawnParticles(x, y, '#fcee0a', 16, 150);
+        shockwaves.push({ x, y, radius: 6, maxRadius: 78, color, life: 0.42, maxLife: 0.42 });
+        scorchMarks.push({ x, y, radius: 18, alpha: 0.48 });
+        if (scorchMarks.length > 24) scorchMarks.shift();
+        flashAlpha = 0.22;
+        shakeTime = 0.35;
+        playSfx('boom');
+      }
+
+      function handleKillStreakAnnounce(attackerName, streak) {
+        if (streak === 2) {
+          showStreakBanner(`${attackerName} // DOUBLE KILL 双杀!`);
+          playSfx('kill_fanfare');
+        } else if (streak === 3) {
+          showStreakBanner(`${attackerName} // TRIPLE KILL 三杀!`);
+          playSfx('kill_fanfare');
+        } else if (streak === 4) {
+          showStreakBanner(`${attackerName} // MEGA KILL 四杀超神!`);
+          playSfx('kill_fanfare');
+        } else if (streak >= 5) {
+          showStreakBanner(`${attackerName} // CYBER GODLIKE (${streak}连杀)!`);
+          playSfx('kill_fanfare');
+        }
       }
 
       function mulberry32(seed) {
@@ -703,10 +868,11 @@
         mapSeed = seed;
         destroyedTiles = { ...destroyedMap };
         brickHp = {};
+        scorchMarks.length = 0;
         const rng = mulberry32(seed);
         grid = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
 
-        // 地形代号：0空地, 1橙砖, 2青钢, 3隐身草丛, 4蓝色河流, 5高爆红油桶, 6加速带
+        // 0空地, 1橙砖, 2青钢, 3隐身草丛, 4河流, 5高爆红油桶, 6加速带
         for (let r = 0; r < ROWS; r++) {
           for (let c = 0; c < Math.ceil(COLS / 2); c++) {
             const mc = COLS - 1 - c;
@@ -722,12 +888,12 @@
 
             const roll = rng();
             let tile = 0;
-            if (roll < 0.21) tile = 1;       // 砖墙
-            else if (roll < 0.27) tile = 2;  // 钢墙
-            else if (roll < 0.34) tile = 3;  // 隐身草丛
-            else if (roll < 0.38) tile = 4;  // 河流
-            else if (roll < 0.415) tile = 5; // 高爆红油桶
-            else if (roll < 0.44) tile = 6;  // 加速地板
+            if (roll < 0.21) tile = 1;
+            else if (roll < 0.27) tile = 2;
+            else if (roll < 0.34) tile = 3;
+            else if (roll < 0.38) tile = 4;
+            else if (roll < 0.415) tile = 5;
+            else if (roll < 0.44) tile = 6;
 
             grid[r][c] = tile;
             grid[r][mc] = tile;
@@ -754,12 +920,16 @@
         }
       }
 
+      function getAllActiveTanks() {
+        return [me, ...remotes.values(), ...myBots.values(), ...remoteBots.values()].filter(Boolean);
+      }
+
       function pickSpawnPos(idxSeed = 0) {
         for (let i = 0; i < SPAWNS.length; i++) {
           const [c, r] = SPAWNS[(idxSeed + i) % SPAWNS.length];
           const px = c * TILE + (TILE - TANK_SIZE) / 2;
           const py = r * TILE + (TILE - TANK_SIZE) / 2;
-          if (!collidesTank(px, py, myId)) return { x: px, y: py };
+          if (!collidesTank(px, py, '__probe__')) return { x: px, y: py };
         }
         return { x: TILE + 5, y: TILE + 5 };
       }
@@ -777,18 +947,21 @@
           vy: 0,
           dir: 'up',
           hp: 100,
+          maxHp: 100,
           alive: true,
           respawnAt: 0,
           shieldUntil: now + 3000,
-          weapon: 'NORMAL', // NORMAL, RIC, SPR, EMP
+          weapon: 'NORMAL', // NORMAL, LSR, RIC, SPR, EMP
           weaponUntil: 0,
           speedUntil: 0,
           empUntil: 0,
           dashUntil: 0,
           lastDash: 0,
+          lastMine: 0,
           portalCd: 0,
           lastShot: 0,
           kills: 0,
+          streak: 0,
           emoji: '',
           emojiUntil: 0
         };
@@ -801,8 +974,9 @@
         tank.y = pos.y;
         tank.vx = 0;
         tank.vy = 0;
-        tank.hp = 100;
+        tank.hp = tank.maxHp || 100;
         tank.alive = true;
+        tank.streak = 0;
         tank.shieldUntil = now + 3000;
         tank.weapon = 'NORMAL';
         tank.weaponUntil = 0;
@@ -835,17 +1009,15 @@
           }
         }
 
-        if (me && me.id !== selfId && me.alive && rectOverlap(x, y, TANK_SIZE, TANK_SIZE, me.x, me.y, TANK_SIZE, TANK_SIZE)) return true;
-        for (const t of remotes.values()) {
-          if (t.id !== selfId && t.alive && rectOverlap(x, y, TANK_SIZE, TANK_SIZE, t.x, t.y, TANK_SIZE, TANK_SIZE)) return true;
-        }
-        for (const b of bots.values()) {
-          if (b.id !== selfId && b.alive && rectOverlap(x, y, TANK_SIZE, TANK_SIZE, b.x, b.y, TANK_SIZE, TANK_SIZE)) return true;
+        for (const t of getAllActiveTanks()) {
+          if (t.id !== selfId && t.alive && rectOverlap(x, y, TANK_SIZE, TANK_SIZE, t.x, t.y, TANK_SIZE, TANK_SIZE)) {
+            return true;
+          }
         }
         return false;
       }
 
-      function smashBricksInFront(tank, nx, ny) {
+      function smashBricksInFront(nx, ny) {
         const c0 = Math.max(0, Math.floor(nx / TILE));
         const c1 = Math.min(COLS - 1, Math.floor((nx + TANK_SIZE - 0.01) / TILE));
         const r0 = Math.max(0, Math.floor(ny / TILE));
@@ -873,7 +1045,7 @@
         else if (dir === 'left') dx = -dist;
         else if (dir === 'right') dx = dist;
 
-        if (canSmash) smashBricksInFront(tank, tank.x + dx, tank.y + dy);
+        if (canSmash) smashBricksInFront(tank.x + dx, tank.y + dy);
 
         if (!collidesTank(tank.x + dx, tank.y + dy, tank.id)) {
           tank.x += dx;
@@ -896,7 +1068,7 @@
         return false;
       }
 
-      // ================== 4. 爆炸连锁、粒子与武器系统 ==================
+      // ================== 4. 爆炸连锁、地雷、激光与武器系统 ==================
       function spawnParticles(x, y, color, count = 12, speed = 130) {
         for (let i = 0; i < count; i++) {
           const ang = Math.random() * Math.PI * 2;
@@ -913,6 +1085,66 @@
         }
       }
 
+      function applyDamageToLocalEntity(target, dmg, attackerId, attackerName, emp = false, sourceDesc = '') {
+        if (!target || !target.alive) return;
+        const now = Date.now();
+        if (target.shieldUntil > now) {
+          addFloatingText(target.x + 15, target.y - 8, 'SHIELD', '#00f3ff');
+          spawnParticles(target.x + 15, target.y + 15, '#00f3ff', 8, 90);
+          return;
+        }
+
+        target.hp = Math.max(0, target.hp - dmg);
+        if (emp) {
+          target.empUntil = now + 2600;
+          addFloatingText(target.x + 15, target.y - 18, 'EMP SLOW!', '#fcee0a');
+        }
+        addFloatingText(target.x + 15, target.y - 6, `-${dmg}`, '#ff0044');
+
+        const killed = target.hp <= 0;
+        if (killed) {
+          target.alive = false;
+          target.streak = 0;
+          target.respawnAt = now + (target.isBot ? 2800 : 2500);
+          spawnKillExplosion(target.x + 15, target.y + 15, target.color);
+
+          // 如果攻击者是本机或本机托管的 AI，就地增加击杀与连杀
+          if (me && attackerId === me.id) {
+            me.kills++;
+            me.streak++;
+            handleKillStreakAnnounce(me.name, me.streak);
+          } else if (myBots.has(attackerId)) {
+            const ab = myBots.get(attackerId);
+            ab.kills++;
+            ab.streak++;
+            handleKillStreakAnnounce(ab.name, ab.streak);
+          }
+
+          const killMsg = sourceDesc
+            ? `${attackerName} ${sourceDesc} ${target.name}`
+            : `${attackerName} 击毁了 ${target.name}`;
+          addKillFeed(killMsg);
+        } else {
+          playSfx('brick');
+          spawnParticles(target.x + 15, target.y + 15, target.color, 10, 100);
+        }
+
+        broadcastEvent('tank_hit', {
+          targetId: target.id,
+          targetName: target.name,
+          targetColor: target.color,
+          attackerId,
+          attackerName,
+          newHp: target.hp,
+          killed,
+          emp,
+          sourceDesc
+        });
+
+        if (target.id === myId) broadcastMyState();
+        else if (myBots.has(target.id)) broadcastMyBots();
+      }
+
       function triggerBarrelExplosion(col, row, attackerId, attackerName, broadcast = true) {
         const key = `${col},${row}`;
         if (grid[row]) grid[row][col] = 0;
@@ -921,16 +1153,12 @@
 
         const cx = col * TILE + TILE / 2;
         const cy = row * TILE + TILE / 2;
-        spawnParticles(cx, cy, '#ff3300', 30, 210);
-        spawnParticles(cx, cy, '#fcee0a', 18, 160);
-        playSfx('boom');
-        shakeTime = 0.28;
+        spawnKillExplosion(cx, cy, '#ff3300');
 
         if (broadcast) {
           broadcastEvent('barrel_boom', { col, row, attackerId, attackerName });
         }
 
-        // 炸毁周围 3x3 范围内的砖墙（如果波及旁边油桶则产生连锁引爆！）
         for (let r = Math.max(0, row - 1); r <= Math.min(ROWS - 1, row + 1); r++) {
           for (let c = Math.max(0, col - 1); c <= Math.min(COLS - 1, col + 1); c++) {
             if (grid[r][c] === 1) {
@@ -945,23 +1173,79 @@
           }
         }
 
-        // 对半径 72px 内的本机或 AI 造成范围伤害
-        const now = Date.now();
-        if (me && me.alive && me.shieldUntil <= now) {
-          const dist = Math.hypot((me.x + 15) - cx, (me.y + 15) - cy);
-          if (dist <= 74) {
-            me.hp = Math.max(0, me.hp - 55);
-            const killed = me.hp <= 0;
-            if (killed) {
-              me.alive = false;
-              me.respawnAt = now + 2500;
-              addKillFeed(`${attackerName} 引爆油桶炸飞了 ${me.name}`);
-            }
-            broadcastEvent('tank_hit', {
-              targetId: me.id, targetName: me.name,
-              attackerId, attackerName, newHp: me.hp, killed, emp: false
-            });
-            broadcastMyState();
+        // 结算本机及本机托管 AI 的范围伤害
+        if (me && me.alive && Math.hypot((me.x + 15) - cx, (me.y + 15) - cy) <= 78) {
+          applyDamageToLocalEntity(me, 55, attackerId, attackerName, false, '引爆油桶炸飞了');
+        }
+        for (const bot of myBots.values()) {
+          if (bot.alive && Math.hypot((bot.x + 15) - cx, (bot.y + 15) - cy) <= 78) {
+            applyDamageToLocalEntity(bot, 55, attackerId, attackerName, false, '引爆油桶炸飞了');
+          }
+        }
+      }
+
+      function fireLaserBeam(tank, isBot = false) {
+        const cx = tank.x + TANK_SIZE / 2;
+        const cy = tank.y + TANK_SIZE / 2;
+        let dx = 0, dy = 0;
+        if (tank.dir === 'up') dy = -1;
+        else if (tank.dir === 'down') dy = 1;
+        else if (tank.dir === 'left') dx = -1;
+        else if (tank.dir === 'right') dx = 1;
+
+        let ex = cx, ey = cy;
+        const step = 10;
+        for (let d = 18; d < 900; d += step) {
+          const px = cx + dx * d;
+          const py = cy + dy * d;
+          if (px < 0 || px > W || py < 0 || py > H) break;
+          const c = Math.floor(px / TILE);
+          const r = Math.floor(py / TILE);
+          const tile = grid[r] ? grid[r][c] : 2;
+          ex = px;
+          ey = py;
+          if (tile === 2) break; // 钢墙阻挡激光
+          if (tile === 1) {
+            // 激光直接气化砖墙
+            const key = `${c},${r}`;
+            grid[r][c] = 0;
+            delete brickHp[key];
+            destroyedTiles[key] = 0;
+            spawnParticles(c * TILE + 20, r * TILE + 20, '#00f3ff', 8, 100);
+            broadcastEvent('tile_hit', { col: c, row: r, newHp: 0 });
+          } else if (tile === 5) {
+            triggerBarrelExplosion(c, r, tank.id, tank.name, true);
+          }
+        }
+
+        const beamData = {
+          ownerId: tank.id,
+          ownerName: tank.name,
+          x1: cx + dx * 16,
+          y1: cy + dy * 16,
+          x2: ex,
+          y2: ey,
+          color: '#00f3ff',
+          life: 0.28,
+          maxLife: 0.28
+        };
+        laserBeams.push(beamData);
+        if (!isBot) playSfx('laser');
+        broadcastEvent('laser', beamData);
+        checkLaserHitLocal(beamData);
+      }
+
+      function checkLaserHitLocal(beam) {
+        const minX = Math.min(beam.x1, beam.x2) - 8;
+        const maxX = Math.max(beam.x1, beam.x2) + 8;
+        const minY = Math.min(beam.y1, beam.y2) - 8;
+        const maxY = Math.max(beam.y1, beam.y2) + 8;
+
+        const targets = [me, ...myBots.values()].filter(Boolean);
+        for (const t of targets) {
+          if (t.alive && t.id !== beam.ownerId &&
+              rectOverlap(minX, minY, maxX - minX, maxY - minY, t.x, t.y, TANK_SIZE, TANK_SIZE)) {
+            applyDamageToLocalEntity(t, 65, beam.ownerId, beam.ownerName, false, '用贯穿激光蒸发了');
           }
         }
       }
@@ -986,9 +1270,14 @@
       function fireFromTank(tank, isBot = false) {
         const now = Date.now();
         const weapon = tank.weaponUntil > now ? tank.weapon : 'NORMAL';
-        const cooldown = weapon === 'SPR' ? 520 : 380;
+        const cooldown = weapon === 'SPR' ? 500 : (weapon === 'LSR' ? 620 : 370);
         if (now - tank.lastShot < cooldown) return;
         tank.lastShot = now;
+
+        if (weapon === 'LSR') {
+          fireLaserBeam(tank, isBot);
+          return;
+        }
 
         const cx = tank.x + TANK_SIZE / 2;
         const cy = tank.y + TANK_SIZE / 2;
@@ -1000,7 +1289,6 @@
 
         const packetList = [];
         if (weapon === 'SPR') {
-          // 散弹三连发
           for (const delta of [-0.22, 0, 0.22]) {
             const ang = baseAng + delta;
             packetList.push({
@@ -1011,7 +1299,6 @@
             });
           }
         } else if (weapon === 'RIC') {
-          // 反弹激光跳弹（可反弹 2 次）
           packetList.push({
             ownerId: tank.id, ownerName: tank.name,
             x: sx, y: sy,
@@ -1019,7 +1306,6 @@
             dmg: 38, bounces: 2, emp: false, color: '#00ff9d'
           });
         } else if (weapon === 'EMP') {
-          // 电磁干扰弹
           packetList.push({
             ownerId: tank.id, ownerName: tank.name,
             x: sx, y: sy,
@@ -1030,7 +1316,7 @@
           packetList.push({
             ownerId: tank.id, ownerName: tank.name,
             x: sx, y: sy,
-            vx: Math.cos(baseAng) * 390, vy: Math.sin(baseAng) * 390,
+            vx: Math.cos(baseAng) * 395, vy: Math.sin(baseAng) * 395,
             dmg: 35, bounces: 0, emp: false, color: tank.color
           });
         }
@@ -1040,7 +1326,35 @@
         broadcastEvent('fire', { bullets: packetList });
       }
 
-      // ================== 5. Supabase 低时延实时同步引擎 ==================
+      function dropMine() {
+        if (!me || !me.alive) return;
+        const now = Date.now();
+        if (now - me.lastMine < 6000) {
+          const left = ((6000 - (now - me.lastMine)) / 1000).toFixed(1);
+          showToast(`地雷充能中 (${left}s)`);
+          return;
+        }
+        const myActiveMines = mines.filter((m) => m.ownerId === me.id);
+        if (myActiveMines.length >= 2) {
+          showToast('场上最多同时埋设 2 枚感应地雷');
+          return;
+        }
+        me.lastMine = now;
+        const mine = {
+          id: `M_${myId}_${now}`,
+          ownerId: me.id,
+          ownerName: me.name,
+          x: me.x + TANK_SIZE / 2,
+          y: me.y + TANK_SIZE / 2,
+          createdAt: now
+        };
+        mines.push(mine);
+        playSfx('powerup');
+        addFloatingText(mine.x, mine.y - 10, 'MINE SET', '#fcee0a');
+        broadcastEvent('place_mine', mine);
+      }
+
+      // ================== 5. Supabase 低时延去中心化同步 ==================
       function broadcastEvent(event, payload) {
         if (!channel) return;
         channel.send({ type: 'broadcast', event, payload }).catch(() => {});
@@ -1059,13 +1373,36 @@
           vy: Math.round(me.vy),
           dir: me.dir,
           hp: me.hp,
+          maxHp: me.maxHp,
           alive: me.alive,
           shieldUntil: me.shieldUntil,
           empUntil: me.empUntil,
-          dashActive: me.dashUntil > now,
           kills: me.kills,
+          streak: me.streak,
           emoji: me.emojiUntil > now ? me.emoji : ''
         });
+      }
+
+      function broadcastMyBots() {
+        const list = Array.from(myBots.values()).map((b) => ({
+          id: b.id,
+          ownerId: b.ownerId,
+          name: b.name,
+          color: b.color,
+          botType: b.botType,
+          x: Math.round(b.x * 10) / 10,
+          y: Math.round(b.y * 10) / 10,
+          dir: b.dir,
+          hp: b.hp,
+          maxHp: b.maxHp,
+          alive: b.alive,
+          shieldUntil: b.shieldUntil,
+          empUntil: b.empUntil,
+          kills: b.kills,
+          streak: b.streak,
+          isBot: true
+        }));
+        broadcastEvent('bots_sync', { ownerId: myId, bots: list });
       }
 
       function broadcastWorldSync() {
@@ -1073,8 +1410,7 @@
         broadcastEvent('world_sync', {
           mapSeed,
           destroyedTiles,
-          powerups,
-          bots: Array.from(bots.values())
+          powerups
         });
       }
 
@@ -1088,21 +1424,25 @@
         members.sort((a, b) => (a.joinedAt - b.joinedAt) || a.id.localeCompare(b.id));
 
         const count = Math.max(1, members.length);
-        $('player-count').textContent = `ONLINE: ${count}`;
+        $('player-count').textContent = `玩家: ${count}`;
 
         const wasHost = isHost;
         isHost = members.length === 0 || members[0].id === myId;
-        $('role-badge').style.display = isHost ? 'inline-block' : 'none';
-        $('host-tools').style.display = isHost ? 'flex' : 'none';
-
-        if (!wasHost && isHost) {
-          broadcastWorldSync();
-        }
+        if (!wasHost && isHost) broadcastWorldSync();
 
         const activeIds = new Set(members.map((m) => m.id));
         for (const rid of remotes.keys()) {
           if (!activeIds.has(rid)) remotes.delete(rid);
         }
+        for (const [bid, rb] of remoteBots.entries()) {
+          if (!activeIds.has(rb.ownerId)) remoteBots.delete(bid);
+        }
+        updateBotCountBadge();
+      }
+
+      function updateBotCountBadge() {
+        const total = myBots.size + remoteBots.size;
+        $('bot-count-label').textContent = `${total}/${MAX_ROOM_BOTS}`;
       }
 
       async function connectRoom(targetRoom) {
@@ -1111,9 +1451,12 @@
         $('room-input').value = roomId;
 
         remotes.clear();
-        bots.clear();
+        myBots.clear();
+        remoteBots.clear();
         bullets.length = 0;
+        mines.length = 0;
         powerups.length = 0;
+        updateBotCountBadge();
 
         if (!sb) {
           $('net-text').textContent = 'OFFLINE';
@@ -1136,13 +1479,11 @@
         });
 
         channel
-          .on('presence', { event: 'sync' }, () => {
-            updatePresenceStatus();
-          })
+          .on('presence', { event: 'sync' }, () => updatePresenceStatus())
           .on('presence', { event: 'join' }, ({ key }) => {
             if (key !== myId) {
-              // 新玩家加入时，老玩家立刻主动报位置，房主同步地图与道具
               broadcastMyState();
+              if (myBots.size > 0) broadcastMyBots();
               if (isHost) setTimeout(broadcastWorldSync, 120);
             }
           })
@@ -1157,9 +1498,45 @@
               y: prev ? prev.y : payload.y
             });
           })
+          .on('broadcast', { event: 'bots_sync' }, ({ payload }) => {
+            if (!payload || payload.ownerId === myId) return;
+            // 先移除该玩家之前同步但已清空的机器人
+            const incomingIds = new Set((payload.bots || []).map((b) => b.id));
+            for (const [bid, rb] of remoteBots.entries()) {
+              if (rb.ownerId === payload.ownerId && !incomingIds.has(bid)) {
+                remoteBots.delete(bid);
+              }
+            }
+            for (const b of (payload.bots || [])) {
+              const prev = remoteBots.get(b.id);
+              remoteBots.set(b.id, {
+                ...b,
+                tx: b.x,
+                ty: b.y,
+                x: prev ? prev.x : b.x,
+                y: prev ? prev.y : b.y
+              });
+            }
+            updateBotCountBadge();
+          })
           .on('broadcast', { event: 'fire' }, ({ payload }) => {
             if (!payload || !Array.isArray(payload.bullets)) return;
             spawnBulletsFromList(payload.bullets);
+          })
+          .on('broadcast', { event: 'laser' }, ({ payload }) => {
+            if (!payload) return;
+            laserBeams.push({ ...payload, life: 0.28, maxLife: 0.28 });
+            checkLaserHitLocal(payload);
+          })
+          .on('broadcast', { event: 'place_mine' }, ({ payload }) => {
+            if (!payload) return;
+            mines.push(payload);
+          })
+          .on('broadcast', { event: 'mine_boom' }, ({ payload }) => {
+            if (!payload) return;
+            const idx = mines.findIndex((m) => m.id === payload.mineId);
+            if (idx !== -1) mines.splice(idx, 1);
+            spawnKillExplosion(payload.x, payload.y, '#fcee0a');
           })
           .on('broadcast', { event: 'tile_hit' }, ({ payload }) => {
             if (!payload) return;
@@ -1180,38 +1557,47 @@
           })
           .on('broadcast', { event: 'tank_hit' }, ({ payload }) => {
             if (!payload) return;
-            const { targetId, attackerId, attackerName, targetName, newHp, killed, emp } = payload;
-            if (me && targetId === me.id) {
-              me.hp = newHp;
-              if (emp) me.empUntil = Date.now() + 2500;
-              if (killed && me.alive) {
-                me.alive = false;
-                me.respawnAt = Date.now() + 2500;
-                shakeTime = 0.35;
-                playSfx('boom');
-                spawnParticles(me.x + 15, me.y + 15, me.color, 26, 180);
+            const { targetId, targetName, targetColor, attackerId, attackerName, newHp, killed, emp, sourceDesc } = payload;
+
+            // 更新攻击者击杀数与连杀播报
+            if (killed) {
+              if (me && attackerId === me.id) {
+                me.kills++;
+                me.streak++;
+                handleKillStreakAnnounce(me.name, me.streak);
+                broadcastMyState();
+              } else if (myBots.has(attackerId)) {
+                const ab = myBots.get(attackerId);
+                ab.kills++;
+                ab.streak++;
+                handleKillStreakAnnounce(ab.name, ab.streak);
+                broadcastMyBots();
               }
             }
-            if (me && attackerId === me.id && killed) {
-              me.kills++;
-              broadcastMyState();
-            }
-            const rt = remotes.get(targetId);
+
+            // 更新远程目标视觉状态
+            const rt = remotes.get(targetId) || remoteBots.get(targetId);
             if (rt) {
               rt.hp = newHp;
               if (killed) {
                 rt.alive = false;
-                spawnParticles(rt.x + 15, rt.y + 15, rt.color, 24, 170);
-                playSfx('boom');
+                spawnKillExplosion(rt.x + 15, rt.y + 15, targetColor || rt.color);
               }
             }
-            if (killed) addKillFeed(`${attackerName} 击毁了 ${targetName}`);
+
+            if (killed) {
+              const msg = sourceDesc ? `${attackerName} ${sourceDesc} ${targetName}` : `${attackerName} 击毁了 ${targetName}`;
+              addKillFeed(msg);
+            }
           })
           .on('broadcast', { event: 'world_sync' }, ({ payload }) => {
-            if (!payload || isHost) return;
+            if (!payload) return;
             if (payload.mapSeed !== mapSeed) {
               buildMap(payload.mapSeed, payload.destroyedTiles || {});
               if (me && collidesTank(me.x, me.y, me.id)) respawnTank(me);
+              for (const b of myBots.values()) {
+                if (collidesTank(b.x, b.y, b.id)) respawnTank(b);
+              }
             } else if (payload.destroyedTiles) {
               for (const [key, hp] of Object.entries(payload.destroyedTiles)) {
                 const [c, r] = key.split(',').map(Number);
@@ -1224,10 +1610,6 @@
             if (Array.isArray(payload.powerups)) {
               powerups.length = 0;
               powerups.push(...payload.powerups);
-            }
-            if (Array.isArray(payload.bots)) {
-              bots.clear();
-              payload.bots.forEach((b) => bots.set(b.id, b));
             }
           })
           .on('broadcast', { event: 'powerup_pick' }, ({ payload }) => {
@@ -1257,7 +1639,6 @@
           });
       }
 
-      // 定期测算房间端到端延迟
       setInterval(() => {
         if (channel && remotes.size > 0) {
           broadcastEvent('ping', { from: myId, ts: Date.now() });
@@ -1266,48 +1647,77 @@
         }
       }, 3000);
 
-      // ================== 6. 房主逻辑：AI 机器人与特殊道具箱 ==================
+      // ================== 6. 全员可召唤：战术 AI 机器人引擎 ==================
+      const BOT_CLASSES = [
+        { type: 'ASSAULT', label: '突击AI', color: '#ff3b6b', hp: 100, speed: 125 },
+        { type: 'HEAVY',   label: '重装AI', color: '#ff9d00', hp: 150, speed: 95 },
+        { type: 'SCOUT',   label: '疾风AI', color: '#b84dff', hp: 80,  speed: 165 }
+      ];
+
       function addAiBot() {
-        if (!isHost) return;
-        if (bots.size >= 4) {
-          showToast('当前房间最多投放 4 台 AI 机器人');
+        initAudio();
+        const totalBots = myBots.size + remoteBots.size;
+        if (totalBots >= MAX_ROOM_BOTS) {
+          showToast(`当前房间 AI 已达上限 (${MAX_ROOM_BOTS}台)`);
           return;
         }
-        const idx = bots.size + 1;
-        const botId = `BOT_${Date.now().toString(36).slice(-4)}_${idx}`;
-        const pos = pickSpawnPos(idx + 2);
-        const colors = ['#ff3b6b', '#ff9d00', '#b84dff', '#39ff14'];
-        bots.set(botId, {
+        const cls = BOT_CLASSES[Math.floor(Math.random() * BOT_CLASSES.length)];
+        const serial = Math.floor(10 + Math.random() * 89);
+        const botId = `BOT_${myId}_${Date.now().toString(36).slice(-4)}`;
+        const pos = pickSpawnPos(totalBots + 2);
+
+        myBots.set(botId, {
           id: botId,
-          name: `AI-猎杀0${idx}`,
-          color: colors[(idx - 1) % colors.length],
+          ownerId: myId,
+          name: `${cls.label}-${serial}`,
+          color: cls.color,
+          botType: cls.type,
+          speed: cls.speed,
           x: pos.x,
           y: pos.y,
           dir: 'down',
-          hp: 100,
+          hp: cls.hp,
+          maxHp: cls.hp,
           alive: true,
           respawnAt: 0,
           shieldUntil: Date.now() + 2000,
+          empUntil: 0,
           weapon: 'NORMAL',
           weaponUntil: 0,
           lastShot: 0,
           kills: 0,
+          streak: 0,
+          isBot: true,
           aiTimer: 0
         });
-        broadcastWorldSync();
-        showToast(`已投放 AI 机器人 (${bots.size}/4)`);
+
+        updateBotCountBadge();
+        broadcastMyBots();
+        playSfx('powerup');
+        showToast(`已投放 ${cls.label}-${serial}`);
       }
 
-      function updateHostBotsAndPowerups(dt) {
-        if (!isHost) return;
+      function clearMyBots() {
+        if (myBots.size === 0) {
+          showToast('你当前没有召唤的 AI 机器人');
+          return;
+        }
+        myBots.clear();
+        updateBotCountBadge();
+        broadcastMyBots();
+        showToast('已移除你召唤的所有 AI 机器人');
+      }
+
+      function updateMyBotsAndPowerups(dt) {
         const now = Date.now();
 
-        if (powerups.length < 4 && Math.random() < dt * 0.2) {
+        // 1. 房主定时刷新随机武器/道具箱
+        if (isHost && powerups.length < 4 && Math.random() < dt * 0.22) {
           for (let tries = 0; tries < 15; tries++) {
             const c = 1 + Math.floor(Math.random() * (COLS - 2));
             const r = 1 + Math.floor(Math.random() * (ROWS - 2));
             if (grid[r][c] === 0) {
-              const types = ['HP', 'SHD', 'RIC', 'SPR', 'EMP', 'SPD'];
+              const types = ['HP', 'SHD', 'LSR', 'RIC', 'SPR', 'EMP', 'SPD'];
               const type = types[Math.floor(Math.random() * types.length)];
               powerups.push({
                 id: `PU_${now}_${Math.random().toString(36).slice(2, 5)}`,
@@ -1321,19 +1731,58 @@
           }
         }
 
+        // 2. 驱动本机召唤的 AI 机器人（带索敌追踪逻辑）
         const dirs = ['up', 'down', 'left', 'right'];
-        for (const bot of bots.values()) {
+        const allTanks = getAllActiveTanks();
+
+        for (const bot of myBots.values()) {
           if (!bot.alive) {
             if (now >= bot.respawnAt) respawnTank(bot);
             continue;
           }
+
           bot.aiTimer -= dt;
-          const moved = moveTankWithSlide(bot, bot.dir, 120 * dt, false);
-          if (!moved || bot.aiTimer <= 0) {
-            bot.dir = dirs[Math.floor(Math.random() * 4)];
-            bot.aiTimer = 0.65 + Math.random() * 1.3;
+          const spd = (bot.empUntil > now ? bot.speed * 0.5 : bot.speed) * dt;
+          const moved = moveTankWithSlide(bot, bot.dir, spd, false);
+
+          // 寻找最近的可攻击目标（不攻击召唤自己的主人）
+          let nearest = null;
+          let minDist = Infinity;
+          for (const t of allTanks) {
+            if (t.alive && t.id !== bot.id && t.id !== bot.ownerId && t.ownerId !== bot.ownerId) {
+              const d = Math.hypot(t.x - bot.x, t.y - bot.y);
+              if (d < minDist) {
+                minDist = d;
+                nearest = t;
+              }
+            }
           }
-          if (Math.random() < dt * 1.9) {
+
+          if (!moved || bot.aiTimer <= 0) {
+            if (nearest && Math.random() < 0.65) {
+              const dx = nearest.x - bot.x;
+              const dy = nearest.y - bot.y;
+              if (Math.abs(dx) > Math.abs(dy)) bot.dir = dx > 0 ? 'right' : 'left';
+              else bot.dir = dy > 0 ? 'down' : 'up';
+            } else {
+              bot.dir = dirs[Math.floor(Math.random() * 4)];
+            }
+            bot.aiTimer = 0.55 + Math.random() * 1.1;
+          }
+
+          // 若与目标处于同一水平或垂直线，立即转向开火
+          let aligned = false;
+          if (nearest) {
+            if (Math.abs(nearest.x - bot.x) < 22) {
+              bot.dir = nearest.y > bot.y ? 'down' : 'up';
+              aligned = true;
+            } else if (Math.abs(nearest.y - bot.y) < 22) {
+              bot.dir = nearest.x > bot.x ? 'right' : 'left';
+              aligned = true;
+            }
+          }
+
+          if (aligned || Math.random() < dt * 1.6) {
             fireFromTank(bot, true);
           }
         }
@@ -1369,6 +1818,7 @@
         if (k === 'd' || e.key === 'ArrowRight') { keys.right = true; e.preventDefault(); }
         if (e.code === 'Space' || k === 'j') { keys.fire = true; e.preventDefault(); }
         if (e.key === 'Shift' || k === 'k') { triggerDash(); e.preventDefault(); }
+        if (k === 'e') { dropMine(); e.preventDefault(); }
         if (k === '1') sendEmoji('🔥');
         if (k === '2') sendEmoji('😂');
         if (k === '3') sendEmoji('😱');
@@ -1396,16 +1846,19 @@
       $('btn-touch-fire').addEventListener('touchend', (e) => { e.preventDefault(); keys.fire = false; });
       $('btn-touch-dash').addEventListener('touchstart', (e) => { e.preventDefault(); initAudio(); triggerDash(); });
       $('btn-touch-dash').addEventListener('click', () => { initAudio(); triggerDash(); });
+      $('btn-touch-mine').addEventListener('touchstart', (e) => { e.preventDefault(); initAudio(); dropMine(); });
+      $('btn-touch-mine').addEventListener('click', () => { initAudio(); dropMine(); });
 
-      // ================== 8. 主循环（物理、同步预测与渲染） ==================
+      // ================== 8. 主循环（物理、同步与渲染） ==================
       let lastTime = performance.now();
       let netSyncAccum = 0;
-      let worldSyncAccum = 0;
+      let botSyncAccum = 0;
       let uiAccum = 0;
 
       function update(dt) {
         const now = Date.now();
         if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - dt);
+        if (flashAlpha > 0) flashAlpha = Math.max(0, flashAlpha - dt * 0.9);
 
         // 1. 本机坦克控制
         if (me) {
@@ -1421,7 +1874,7 @@
             const centerR = Math.floor((me.y + TANK_SIZE / 2) / TILE);
             const onBoostPad = grid[centerR] && grid[centerR][centerC] === 6;
 
-            // 双子虫洞传送检测
+            // 双子虫洞传送
             if (now > me.portalCd) {
               for (const p of PORTALS) {
                 if (p.c === centerC && p.r === centerR) {
@@ -1443,13 +1896,13 @@
             }
 
             const dashing = me.dashUntil > now;
-            let baseSpd = 165;
+            let baseSpd = 168;
             if (me.empUntil > now) baseSpd = 85;
             else if (dashing) baseSpd = 460;
             else if (me.speedUntil > now || onBoostPad) baseSpd = 235;
 
             if (dashing) {
-              afterimages.push({ x: me.x, y: me.y, dir: me.dir, color: me.color, life: 0.18 });
+              afterimages.push({ x: me.x, y: me.y, color: me.color, life: 0.18 });
             }
 
             const prevX = me.x;
@@ -1472,9 +1925,10 @@
               if (rectOverlap(me.x, me.y, TANK_SIZE, TANK_SIZE, p.x, p.y, 24, 24)) {
                 powerups.splice(i, 1);
                 playSfx('powerup');
-                if (p.type === 'HP') { me.hp = Math.min(100, me.hp + 50); showToast('生命恢复 +50'); }
+                if (p.type === 'HP') { me.hp = Math.min(100, me.hp + 50); addFloatingText(me.x + 15, me.y - 10, '+50 HP', '#00ff9d'); }
                 else if (p.type === 'SHD') { me.shieldUntil = now + 7000; showToast('能量护盾激活 (7s)'); }
                 else if (p.type === 'SPD') { me.speedUntil = now + 8000; showToast('极速履带激活 (8s)'); }
+                else if (p.type === 'LSR') { me.weapon = 'LSR'; me.weaponUntil = now + 12000; showToast('装备：轨道贯穿激光炮'); }
                 else if (p.type === 'RIC') { me.weapon = 'RIC'; me.weaponUntil = now + 12000; showToast('装备：激光跳弹 (可反弹两次)'); }
                 else if (p.type === 'SPR') { me.weapon = 'SPR'; me.weaponUntil = now + 12000; showToast('装备：扇形三连散弹'); }
                 else if (p.type === 'EMP') { me.weapon = 'EMP'; me.weaponUntil = now + 12000; showToast('装备：EMP 电磁减速弹'); }
@@ -1491,7 +1945,7 @@
           }
         }
 
-        // 2. 远程坦克速度矢量预测 + 平滑纠偏（消除网络抖动）
+        // 2. 平滑预测远程玩家与远程 AI 坐标
         for (const rt of remotes.values()) {
           if (typeof rt.tx === 'number') {
             rt.tx += (rt.vx || 0) * dt;
@@ -1500,24 +1954,51 @@
             rt.y += (rt.ty - rt.y) * Math.min(1, dt * 18);
           }
         }
-
-        // 3. 房主驱动 AI 与道具同步
-        updateHostBotsAndPowerups(dt);
-        if (isHost && bots.size > 0) {
-          worldSyncAccum += dt;
-          if (worldSyncAccum >= 0.07) {
-            worldSyncAccum = 0;
-            broadcastWorldSync();
+        for (const rb of remoteBots.values()) {
+          if (typeof rb.tx === 'number') {
+            rb.x += (rb.tx - rb.x) * Math.min(1, dt * 18);
+            rb.y += (rb.ty - rb.y) * Math.min(1, dt * 18);
           }
         }
 
-        // 4. 更新炮弹（支持跳弹反弹、红油桶引爆、坦克命中）
+        // 3. 驱动本机召唤的 AI 与房主道具刷新
+        updateMyBotsAndPowerups(dt);
+        if (myBots.size > 0) {
+          botSyncAccum += dt;
+          if (botSyncAccum >= 0.055) {
+            botSyncAccum = 0;
+            broadcastMyBots();
+          }
+        }
+
+        // 4. 感应地雷触发检测（本机与本机 AI 踩雷结算）
+        const localOwnedTanks = [me, ...myBots.values()].filter(Boolean);
+        for (let i = mines.length - 1; i >= 0; i--) {
+          const m = mines[i];
+          if (now - m.createdAt < 900) continue; // 埋设后 0.9s 启动保险
+          let triggered = false;
+          for (const t of localOwnedTanks) {
+            if (t.alive && t.id !== m.ownerId && t.ownerId !== m.ownerId) {
+              const dist = Math.hypot((t.x + 15) - m.x, (t.y + 15) - m.y);
+              if (dist <= 24) {
+                mines.splice(i, 1);
+                spawnKillExplosion(m.x, m.y, '#fcee0a');
+                broadcastEvent('mine_boom', { mineId: m.id, x: m.x, y: m.y });
+                applyDamageToLocalEntity(t, 65, m.ownerId, m.ownerName, false, '用感应地雷炸飞了');
+                triggered = true;
+                break;
+              }
+            }
+          }
+          if (triggered) continue;
+        }
+
+        // 5. 更新炮弹
         for (let i = bullets.length - 1; i >= 0; i--) {
           const b = bullets[i];
           const nx = b.x + b.vx * dt;
           const ny = b.y + b.vy * dt;
 
-          // 屏幕边缘判定（跳弹可反弹）
           if (nx < 0 || nx > W || ny < 0 || ny > H) {
             if (b.bounces > 0) {
               b.bounces--;
@@ -1535,19 +2016,17 @@
           const tile = grid[r] ? grid[r][c] : 2;
 
           if (tile === 1 || tile === 2 || tile === 5) {
+            const isLocalShooter = b.ownerId === myId || myBots.has(b.ownerId);
             if (tile === 5) {
-              // 打爆高爆红油桶
               bullets.splice(i, 1);
-              if (b.ownerId === myId || (isHost && b.ownerId.startsWith('BOT_'))) {
-                triggerBarrelExplosion(c, r, b.ownerId, b.ownerName, true);
-              }
+              if (isLocalShooter) triggerBarrelExplosion(c, r, b.ownerId, b.ownerName, true);
               continue;
             }
             if (tile === 1) {
               bullets.splice(i, 1);
               if (b.ownerId === myId) playSfx('brick');
               spawnParticles(nx, ny, '#ff9d00', 8, 90);
-              if (b.ownerId === myId || (isHost && b.ownerId.startsWith('BOT_'))) {
+              if (isLocalShooter) {
                 const key = `${c},${r}`;
                 const nextHp = (brickHp[key] || 2) - 1;
                 destroyedTiles[key] = nextHp;
@@ -1561,7 +2040,6 @@
               }
               continue;
             }
-            // tile === 2 钢墙：如果带跳弹属性则计算法线反射
             if (b.bounces > 0) {
               b.bounces--;
               const prevC = Math.floor(b.x / TILE);
@@ -1583,85 +2061,54 @@
           b.x = nx;
           b.y = ny;
 
-          // 命中本机坦克
-          if (me && me.alive && b.ownerId !== me.id &&
-              rectOverlap(b.x - 3, b.y - 3, 6, 6, me.x, me.y, TANK_SIZE, TANK_SIZE)) {
-            bullets.splice(i, 1);
-            if (me.shieldUntil > now) {
-              spawnParticles(b.x, b.y, '#00f3ff', 8, 90);
-            } else {
-              me.hp = Math.max(0, me.hp - b.dmg);
-              if (b.emp) me.empUntil = now + 2500;
-              const killed = me.hp <= 0;
-              spawnParticles(b.x, b.y, me.color, killed ? 26 : 10, killed ? 180 : 100);
-              if (killed) {
-                me.alive = false;
-                me.respawnAt = now + 2500;
-                shakeTime = 0.35;
-                playSfx('boom');
-                addKillFeed(`${b.ownerName} 击毁了 ${me.name}`);
-              } else {
-                playSfx('brick');
-              }
-              broadcastEvent('tank_hit', {
-                targetId: me.id, targetName: me.name,
-                attackerId: b.ownerId, attackerName: b.ownerName,
-                newHp: me.hp, killed, emp: b.emp
-              });
-              broadcastMyState();
+          // 命中本机或本机托管的 AI 机器人（权威扣血并广播）
+          let hitLocal = false;
+          for (const target of localOwnedTanks) {
+            if (target.alive && b.ownerId !== target.id &&
+                rectOverlap(b.x - 3, b.y - 3, 6, 6, target.x, target.y, TANK_SIZE, TANK_SIZE)) {
+              bullets.splice(i, 1);
+              applyDamageToLocalEntity(target, b.dmg, b.ownerId, b.ownerName, b.emp);
+              hitLocal = true;
+              break;
             }
-            continue;
           }
+          if (hitLocal) continue;
 
-          // 命中远程坦克
-          let hitRemote = false;
-          for (const rt of remotes.values()) {
+          // 命中远程玩家或远程 AI（仅做视觉移除，实际扣血由对方端同步广播）
+          const remoteTargets = [...remotes.values(), ...remoteBots.values()];
+          for (const rt of remoteTargets) {
             if (rt.alive && b.ownerId !== rt.id &&
                 rectOverlap(b.x - 3, b.y - 3, 6, 6, rt.x, rt.y, TANK_SIZE, TANK_SIZE)) {
               bullets.splice(i, 1);
               spawnParticles(b.x, b.y, rt.color, 8, 90);
-              hitRemote = true;
-              break;
-            }
-          }
-          if (hitRemote) continue;
-
-          // 命中 AI 机器人
-          for (const bot of bots.values()) {
-            if (bot.alive && b.ownerId !== bot.id &&
-                rectOverlap(b.x - 3, b.y - 3, 6, 6, bot.x, bot.y, TANK_SIZE, TANK_SIZE)) {
-              bullets.splice(i, 1);
-              spawnParticles(b.x, b.y, bot.color, 10, 100);
-              if (isHost && bot.shieldUntil <= now) {
-                bot.hp = Math.max(0, bot.hp - b.dmg);
-                const killed = bot.hp <= 0;
-                if (killed) {
-                  bot.alive = false;
-                  bot.respawnAt = now + 3000;
-                  playSfx('boom');
-                  spawnParticles(bot.x + 15, bot.y + 15, bot.color, 24, 170);
-                  if (me && b.ownerId === me.id) me.kills++;
-                  addKillFeed(`${b.ownerName} 击毁了 ${bot.name}`);
-                }
-                broadcastEvent('tank_hit', {
-                  targetId: bot.id, targetName: bot.name,
-                  attackerId: b.ownerId, attackerName: b.ownerName,
-                  newHp: bot.hp, killed, emp: b.emp
-                });
-                broadcastWorldSync();
-              }
               break;
             }
           }
         }
 
-        // 5. 更新粒子与冲刺残影
+        // 6. 更新激光束、粒子、冲击波、飘字
+        for (let i = laserBeams.length - 1; i >= 0; i--) {
+          laserBeams[i].life -= dt;
+          if (laserBeams[i].life <= 0) laserBeams.splice(i, 1);
+        }
         for (let i = particles.length - 1; i >= 0; i--) {
           const p = particles[i];
           p.x += p.vx * dt;
           p.y += p.vy * dt;
           p.life -= dt;
           if (p.life <= 0) particles.splice(i, 1);
+        }
+        for (let i = shockwaves.length - 1; i >= 0; i--) {
+          const s = shockwaves[i];
+          s.life -= dt;
+          s.radius = s.maxRadius * (1 - s.life / s.maxLife);
+          if (s.life <= 0) shockwaves.splice(i, 1);
+        }
+        for (let i = floatingTexts.length - 1; i >= 0; i--) {
+          const f = floatingTexts[i];
+          f.y -= 26 * dt;
+          f.life -= dt;
+          if (f.life <= 0) floatingTexts.splice(i, 1);
         }
         for (let i = afterimages.length - 1; i >= 0; i--) {
           afterimages[i].life -= dt;
@@ -1678,8 +2125,7 @@
       function getTopKillerId() {
         let bestId = null;
         let maxKills = 0;
-        const all = [me, ...remotes.values(), ...bots.values()].filter(Boolean);
-        for (const t of all) {
+        for (const t of getAllActiveTanks()) {
           if ((t.kills || 0) > maxKills) {
             maxKills = t.kills;
             bestId = t.id;
@@ -1727,7 +2173,6 @@
         ctx.fill();
         ctx.restore();
 
-        // 护盾 / EMP 特效圈
         if (t.shieldUntil > now) {
           ctx.save();
           ctx.strokeStyle = '#00f3ff';
@@ -1757,12 +2202,12 @@
           ctx.fillText(`${crown}${t.name}`, cx, t.y - 10);
 
           const bw = 28;
+          const maxHp = t.maxHp || 100;
           ctx.fillStyle = 'rgba(0,0,0,0.65)';
           ctx.fillRect(cx - bw / 2, t.y - 7, bw, 3.5);
-          ctx.fillStyle = t.hp > 40 ? '#00ff9d' : '#ff0044';
-          ctx.fillRect(cx - bw / 2, t.y - 7, bw * (Math.max(0, t.hp) / 100), 3.5);
+          ctx.fillStyle = (t.hp / maxHp) > 0.4 ? '#00ff9d' : '#ff0044';
+          ctx.fillRect(cx - bw / 2, t.y - 7, bw * (Math.max(0, t.hp) / maxHp), 3.5);
 
-          // 快捷表情气泡
           const activeEmoji = isSelf ? (t.emojiUntil > now ? t.emoji : '') : t.emoji;
           if (activeEmoji) {
             ctx.font = '14px sans-serif';
@@ -1788,6 +2233,16 @@
         }
         for (let r = 0; r <= ROWS; r++) {
           ctx.beginPath(); ctx.moveTo(0, r * TILE); ctx.lineTo(W, r * TILE); ctx.stroke();
+        }
+
+        // 地面焦痕弹坑
+        for (const s of scorchMarks) {
+          ctx.save();
+          ctx.fillStyle = `rgba(0, 0, 0, ${s.alpha})`;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
         }
 
         // 地形层
@@ -1816,7 +2271,6 @@
               ctx.strokeStyle = 'rgba(0, 180, 255, 0.5)';
               ctx.strokeRect(x + 4, y + 14, TILE - 8, 4);
             } else if (t === 5) {
-              // 高爆红油桶
               ctx.fillStyle = 'rgba(255, 0, 68, 0.32)';
               ctx.strokeStyle = '#ff0044';
               ctx.lineWidth = 2;
@@ -1829,7 +2283,6 @@
               ctx.textAlign = 'center';
               ctx.fillText('TNT', x + 20, y + 23);
             } else if (t === 6) {
-              // 加速地板
               ctx.fillStyle = 'rgba(252, 238, 10, 0.1)';
               ctx.fillRect(x + 2, y + 2, TILE - 4, TILE - 4);
               ctx.strokeStyle = 'rgba(252, 238, 10, 0.45)';
@@ -1855,8 +2308,23 @@
           ctx.restore();
         }
 
+        // 感应地雷（己方清晰可见，敌方仅微弱闪烁）
+        for (const m of mines) {
+          const isMine = m.ownerId === myId;
+          ctx.save();
+          ctx.globalAlpha = isMine ? 0.85 : (0.14 + 0.12 * Math.sin(now / 180));
+          ctx.strokeStyle = '#ff0044';
+          ctx.fillStyle = 'rgba(255, 0, 68, 0.25)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(m.x, m.y, 8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+        }
+
         // 道具箱
-        const puColors = { HP: '#00ff9d', SHD: '#00f3ff', RIC: '#00ff9d', SPR: '#ff00ea', EMP: '#fcee0a', SPD: '#ff9d00' };
+        const puColors = { HP: '#00ff9d', SHD: '#00f3ff', LSR: '#00f3ff', RIC: '#00ff9d', SPR: '#ff00ea', EMP: '#fcee0a', SPD: '#ff9d00' };
         for (const p of powerups) {
           const col = puColors[p.type] || '#fff';
           ctx.save();
@@ -1885,7 +2353,28 @@
         const kingId = getTopKillerId();
         drawTank(me, true, kingId);
         for (const rt of remotes.values()) drawTank(rt, false, kingId);
-        for (const bot of bots.values()) drawTank(bot, false, kingId);
+        for (const b of myBots.values()) drawTank(b, false, kingId);
+        for (const rb of remoteBots.values()) drawTank(rb, false, kingId);
+
+        // 轨道贯穿激光束
+        for (const l of laserBeams) {
+          ctx.save();
+          const ratio = Math.max(0, l.life / l.maxLife);
+          ctx.globalAlpha = ratio;
+          ctx.strokeStyle = '#00f3ff';
+          ctx.shadowColor = '#00f3ff';
+          ctx.shadowBlur = 16;
+          ctx.lineWidth = 10 * ratio;
+          ctx.beginPath();
+          ctx.moveTo(l.x1, l.y1);
+          ctx.lineTo(l.x2, l.y2);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 3 * ratio;
+          ctx.stroke();
+          ctx.restore();
+        }
 
         // 炮弹层
         for (const b of bullets) {
@@ -1915,13 +2404,40 @@
           }
         }
 
-        // 爆炸粒子
+        // 冲击波与爆炸粒子
+        for (const s of shockwaves) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, s.life / s.maxLife);
+          ctx.strokeStyle = s.color;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
         for (const p of particles) {
           ctx.save();
           ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
           ctx.fillStyle = p.color;
           ctx.fillRect(p.x, p.y, p.size, p.size);
           ctx.restore();
+        }
+
+        // 战斗飘字
+        for (const f of floatingTexts) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, f.life / f.maxLife);
+          ctx.font = 'bold 11px Consolas, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = f.color;
+          ctx.fillText(f.text, f.x, f.y);
+          ctx.restore();
+        }
+
+        // 击杀屏幕微闪
+        if (flashAlpha > 0) {
+          ctx.fillStyle = `rgba(255, 255, 255, ${flashAlpha})`;
+          ctx.fillRect(0, 0, W, H);
         }
 
         // 本机重生倒计时
@@ -1939,7 +2455,7 @@
       }
 
       function renderLeaderboard() {
-        const list = [me, ...remotes.values(), ...bots.values()].filter(Boolean);
+        const list = getAllActiveTanks();
         list.sort((a, b) => (b.kills || 0) - (a.kills || 0));
         const kingId = getTopKillerId();
 
@@ -2015,38 +2531,48 @@
       });
 
       $('btn-add-bot').addEventListener('click', addAiBot);
+      $('btn-clear-my-bots').addEventListener('click', clearMyBots);
 
       $('btn-new-map').addEventListener('click', () => {
-        if (!isHost) return;
         const newSeed = Math.floor(Math.random() * 100000);
         powerups.length = 0;
+        mines.length = 0;
         buildMap(newSeed, {});
         if (me) respawnTank(me);
-        for (const bot of bots.values()) respawnTank(bot);
+        for (const bot of myBots.values()) respawnTank(bot);
         broadcastMyState();
-        broadcastWorldSync();
-        showToast('已生成全新对称战场并同步全员');
+        broadcastMyBots();
+        if (isHost) broadcastWorldSync();
+        showToast('已生成全新对称战场');
       });
 
       $('btn-invite').addEventListener('click', async () => {
-        // 默认公共房间直接复制干净链接，任何好友点击都默认进入 CYBER-MAIN 房间
         const base = window.location.href.split('?')[0];
         const url = roomId === DEFAULT_ROOM ? base : `${base}?room=${encodeURIComponent(roomId)}`;
         try {
           await navigator.clipboard.writeText(url);
-          showToast('已复制同房联机链接，好友点开即可直接开战');
+          showToast('已复制同房联机链接，好友点开即战');
         } catch (_) {
           window.prompt('请复制同房联机链接：', url);
         }
       });
 
+      $('btn-bgm').addEventListener('click', () => {
+        initAudio();
+        bgmOn = !bgmOn;
+        $('btn-bgm').textContent = `BGM: ${bgmOn ? '开' : '关'}`;
+      });
+
       $('btn-sfx').addEventListener('click', () => {
+        initAudio();
         sfxOn = !sfxOn;
         $('btn-sfx').textContent = `音效: ${sfxOn ? '开' : '关'}`;
         if (sfxOn) playSfx('powerup');
       });
 
-      // 启动即自动初始化地图、生成坦克并直连公共房间
+      // 首次点击页面任意位置自动激活背景音乐与音效上下文
+      window.addEventListener('pointerdown', initAudio, { once: true });
+
       buildMap(mapSeed);
       createMyTank();
       renderLeaderboard();
