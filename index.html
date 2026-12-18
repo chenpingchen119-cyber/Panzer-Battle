@@ -3,19 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>TANK WARFARE // 全地形多人坦克大战</title>
+  <title>PANZER V4 // 守护首领 · 全地形核爆战</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
     onerror="var s=document.createElement('script');s.src='https://unpkg.com/@supabase/supabase-js@2';document.head.appendChild(s);">
   </script>
   <style>
     :root {
       --bg: #070b14;
-      --panel: rgba(11, 17, 30, 0.94);
+      --panel: rgba(11, 17, 30, 0.95);
       --cyan: #00f3ff;
       --magenta: #ff00ea;
       --yellow: #fcee0a;
       --green: #00ff9d;
       --red: #ff2a55;
+      --orange: #ff7b00;
       --mono: 'JetBrains Mono', 'Cascadia Mono', 'Consolas', 'PingFang SC', 'Microsoft YaHei', sans-serif;
     }
 
@@ -39,15 +40,12 @@
       touch-action: none;
     }
 
-    input {
-      user-select: text;
-      -webkit-user-select: text;
-    }
+    input { user-select: text; -webkit-user-select: text; }
 
     /* 顶部状态栏 */
     .topbar {
       height: 44px;
-      padding: 0 10px;
+      padding: 0 max(10px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left));
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -64,7 +62,6 @@
       align-items: center;
       gap: 6px;
       font-weight: 800;
-      letter-spacing: 1px;
       color: var(--cyan);
       white-space: nowrap;
       font-size: 13px;
@@ -78,11 +75,7 @@
       box-shadow: 0 0 8px var(--yellow);
       flex-shrink: 0;
     }
-
-    .dot.live {
-      background: var(--green);
-      box-shadow: 0 0 10px var(--green);
-    }
+    .dot.live { background: var(--green); box-shadow: 0 0 10px var(--green); }
 
     .top-badges {
       display: flex;
@@ -100,12 +93,8 @@
       white-space: nowrap;
       border-radius: 3px;
     }
-
-    .badge.biome {
-      border-color: rgba(0, 255, 157, 0.5);
-      color: var(--green);
-      background: rgba(0, 255, 157, 0.1);
-    }
+    .badge.biome { border-color: rgba(0, 255, 157, 0.5); color: var(--green); background: rgba(0, 255, 157, 0.1); }
+    .badge.hq { border-color: rgba(252, 238, 10, 0.6); color: var(--yellow); background: rgba(252, 238, 10, 0.12); font-weight: 700; }
 
     .top-btns {
       display: flex;
@@ -126,32 +115,26 @@
       white-space: nowrap;
       border-radius: 3px;
     }
+    .btn:hover, .btn:active { background: var(--cyan); color: #050811; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    .btn:hover, .btn:active {
-      background: var(--cyan);
-      color: #050811;
-    }
+    .btn.pink { border-color: rgba(255, 0, 234, 0.65); color: #ff66f2; background: rgba(255, 0, 234, 0.12); }
+    .btn.pink:hover { background: var(--magenta); color: #050811; }
 
-    .btn.pink {
-      border-color: rgba(255, 0, 234, 0.65);
-      color: #ff66f2;
-      background: rgba(255, 0, 234, 0.12);
-    }
-    .btn.pink:hover, .btn.pink:active { background: var(--magenta); color: #050811; }
+    .btn.warn { border-color: rgba(252, 238, 10, 0.65); color: var(--yellow); background: rgba(252, 238, 10, 0.12); }
+    .btn.warn:hover { background: var(--yellow); color: #050811; }
 
-    .btn.warn {
-      border-color: rgba(252, 238, 10, 0.65);
-      color: var(--yellow);
-      background: rgba(252, 238, 10, 0.12);
-    }
-    .btn.warn:hover, .btn.warn:active { background: var(--yellow); color: #050811; }
+    .btn.green { border-color: rgba(0, 255, 157, 0.65); color: var(--green); background: rgba(0, 255, 157, 0.12); }
+    .btn.green:hover { background: var(--green); color: #050811; }
 
-    .btn.green {
-      border-color: rgba(0, 255, 157, 0.65);
-      color: var(--green);
-      background: rgba(0, 255, 157, 0.12);
+    .btn.nuke-top {
+      border-color: var(--red);
+      color: #fff;
+      background: linear-gradient(135deg, rgba(255, 42, 85, 0.65), rgba(255, 123, 0, 0.65));
+      font-weight: 800;
+      box-shadow: 0 0 10px rgba(255, 42, 85, 0.45);
     }
-    .btn.green:hover, .btn.green:active { background: var(--green); color: #050811; }
+    .btn.nuke-top:hover { background: var(--red); }
 
     #btn-menu-toggle { display: none; }
 
@@ -186,13 +169,13 @@
       aspect-ratio: 4 / 3;
     }
 
-    /* 当前武器与状态提示条（画布左下） */
+    /* 底部武器与技能提示 */
     .hud-weapon {
       position: absolute;
       left: 8px;
       bottom: 8px;
       padding: 4px 10px;
-      background: rgba(5, 10, 22, 0.8);
+      background: rgba(5, 10, 22, 0.82);
       border: 1px solid rgba(0, 243, 255, 0.45);
       border-radius: 4px;
       font-size: 11px;
@@ -202,17 +185,16 @@
       gap: 10px;
       align-items: center;
     }
-
     .hud-weapon b { color: var(--yellow); }
 
-    /* 连杀与空投横幅 */
+    /* 连杀与战况大横幅 */
     .streak-banner {
       position: absolute;
       top: 14px;
       left: 50%;
       transform: translateX(-50%) scale(0.9);
       padding: 6px 18px;
-      background: linear-gradient(90deg, rgba(255,0,68,0.2), rgba(255,0,234,0.45), rgba(255,0,68,0.2));
+      background: linear-gradient(90deg, rgba(255,0,68,0.25), rgba(255,123,0,0.5), rgba(255,0,68,0.25));
       border-top: 1px solid var(--yellow);
       border-bottom: 1px solid var(--yellow);
       color: var(--yellow);
@@ -226,11 +208,7 @@
       white-space: nowrap;
       z-index: 15;
     }
-
-    .streak-banner.show {
-      opacity: 1;
-      transform: translateX(-50%) scale(1);
-    }
+    .streak-banner.show { opacity: 1; transform: translateX(-50%) scale(1); }
 
     .kill-feed {
       position: absolute;
@@ -243,7 +221,6 @@
       max-width: 260px;
       z-index: 12;
     }
-
     .kill-item {
       padding: 3px 8px;
       background: rgba(5, 8, 18, 0.82);
@@ -252,15 +229,14 @@
       color: #fff;
       animation: fadeSlide 0.2s ease;
     }
-
     @keyframes fadeSlide {
       from { opacity: 0; transform: translateX(10px); }
       to { opacity: 1; transform: translateX(0); }
     }
 
-    /* 右侧边栏（桌面常驻，移动/iPad可折叠抽屉） */
+    /* 右侧边栏 */
     .sidebar {
-      width: 268px;
+      width: 270px;
       height: min(615px, calc(100dvh - 60px));
       display: flex;
       flex-direction: column;
@@ -285,11 +261,7 @@
       align-items: center;
     }
 
-    .row {
-      display: flex;
-      gap: 5px;
-      align-items: center;
-    }
+    .row { display: flex; gap: 5px; align-items: center; }
 
     .inp {
       width: 100%;
@@ -302,47 +274,11 @@
       outline: none;
       border-radius: 3px;
     }
-
     .inp:focus { border-color: var(--magenta); }
 
-    .color-row {
-      display: flex;
-      gap: 6px;
-      margin-top: 6px;
-      align-items: center;
-    }
-
-    .c-dot {
-      width: 20px;
-      height: 20px;
-      border: 2px solid transparent;
-      cursor: pointer;
-      border-radius: 3px;
-    }
-
-    .c-dot.active {
-      border-color: #fff;
-      box-shadow: 0 0 8px #fff;
-      transform: scale(1.1);
-    }
-
-    .emoji-bar {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 5px;
-    }
-
-    .emoji-btn {
-      padding: 4px 0;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(0, 243, 255, 0.28);
-      color: #fff;
-      font-size: 12px;
-      cursor: pointer;
-      border-radius: 3px;
-    }
-
-    .emoji-btn:hover { border-color: var(--yellow); background: rgba(252, 238, 10, 0.16); }
+    .color-row { display: flex; gap: 6px; margin-top: 6px; align-items: center; }
+    .c-dot { width: 20px; height: 20px; border: 2px solid transparent; cursor: pointer; border-radius: 3px; }
+    .c-dot.active { border-color: #fff; box-shadow: 0 0 8px #fff; transform: scale(1.1); }
 
     .leaderboard {
       flex: 1;
@@ -350,9 +286,8 @@
       flex-direction: column;
       gap: 4px;
       overflow-y: auto;
-      min-height: 85px;
+      min-height: 80px;
     }
-
     .lb-row {
       display: flex;
       align-items: center;
@@ -363,63 +298,37 @@
       font-size: 11px;
       border-radius: 2px;
     }
+    .lb-name { display: flex; align-items: center; gap: 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 165px; }
 
-    .lb-name {
-      display: flex;
-      align-items: center;
-      gap: 5px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      max-width: 165px;
-    }
-
-    .legend {
-      font-size: 11px;
-      line-height: 1.5;
-      color: rgba(232, 251, 255, 0.82);
-    }
-
+    .legend { font-size: 11px; line-height: 1.5; color: rgba(232, 251, 255, 0.82); }
     .legend span { color: var(--yellow); font-weight: 700; }
 
     /* ================== 虚拟摇杆与多点触控手柄 ================== */
     .touch-controls {
       display: none;
       position: fixed;
-      inset: auto 0 max(12px, env(safe-area-inset-bottom)) 0;
+      inset: auto 0 max(10px, env(safe-area-inset-bottom)) 0;
       z-index: 30;
-      padding: 0 max(18px, env(safe-area-inset-right)) 0 max(18px, env(safe-area-inset-left));
+      padding: 0 max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
       justify-content: space-between;
       align-items: flex-end;
       pointer-events: none;
     }
+    body.touch-on .touch-controls { display: flex; }
 
-    body.touch-on .touch-controls {
-      display: flex;
-    }
-
-    /* 虚拟摇杆底座 */
     .joy-zone {
       position: relative;
-      width: 136px;
-      height: 136px;
+      width: 132px;
+      height: 132px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(0, 243, 255, 0.12) 0%, rgba(0, 243, 255, 0.04) 70%);
+      background: radial-gradient(circle, rgba(0, 243, 255, 0.14) 0%, rgba(0, 243, 255, 0.04) 70%);
       border: 2px solid rgba(0, 243, 255, 0.45);
       pointer-events: auto;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 0 20px rgba(0, 0, 0, 0.45);
     }
-
-    .joy-arrows {
-      position: absolute;
-      inset: 6px;
-      pointer-events: none;
-      color: rgba(0, 243, 255, 0.45);
-      font-size: 11px;
-    }
+    .joy-arrows { position: absolute; inset: 6px; pointer-events: none; color: rgba(0, 243, 255, 0.45); font-size: 11px; }
     .joy-arrows span { position: absolute; }
     .joy-arrows .ja-u { top: 0; left: 50%; transform: translateX(-50%); }
     .joy-arrows .ja-d { bottom: 0; left: 50%; transform: translateX(-50%); }
@@ -427,22 +336,21 @@
     .joy-arrows .ja-r { right: 2px; top: 50%; transform: translateY(-50%); }
 
     .joy-knob {
-      width: 54px;
-      height: 54px;
+      width: 52px;
+      height: 52px;
       border-radius: 50%;
       background: radial-gradient(circle at 35% 35%, #5cf9ff, #009bb5);
       border: 2px solid #ffffff;
-      box-shadow: 0 0 16px rgba(0, 243, 255, 0.7);
+      box-shadow: 0 0 14px rgba(0, 243, 255, 0.65);
       transform: translate(0px, 0px);
       pointer-events: none;
-      transition: transform 0.04s linear;
     }
 
-    /* 右手功能按键区 */
+    /* 右手弧形技能按钮区 */
     .action-pad {
       position: relative;
-      width: 175px;
-      height: 140px;
+      width: 215px;
+      height: 155px;
       pointer-events: auto;
     }
 
@@ -455,49 +363,73 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      line-height: 1.15;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.5);
+      line-height: 1.1;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+      color: #fff;
     }
 
     .fire-btn {
       right: 0;
-      bottom: 6px;
-      width: 82px;
-      height: 82px;
-      background: radial-gradient(circle, rgba(255, 42, 85, 0.55), rgba(180, 0, 40, 0.75));
+      bottom: 4px;
+      width: 78px;
+      height: 78px;
+      background: radial-gradient(circle, rgba(255, 42, 85, 0.62), rgba(180, 0, 40, 0.8));
       border: 2.5px solid #ff5c7c;
-      color: #fff;
-      font-size: 14px;
+      font-size: 13px;
     }
     .fire-btn.pressed { transform: scale(0.92); background: var(--red); }
 
-    .dash-btn {
-      left: 16px;
-      bottom: 6px;
+    .nuke-btn {
+      right: 88px;
+      bottom: 4px;
       width: 60px;
       height: 60px;
-      background: rgba(0, 243, 255, 0.25);
-      border: 2px solid var(--cyan);
-      color: #e0feff;
-      font-size: 11px;
-    }
-    .dash-btn:active { transform: scale(0.92); background: var(--cyan); color: #050811; }
-
-    .mine-btn {
-      right: 76px;
-      top: 2px;
-      width: 56px;
-      height: 56px;
-      background: rgba(252, 238, 10, 0.22);
+      background: radial-gradient(circle, rgba(255, 123, 0, 0.72), rgba(200, 20, 40, 0.85));
       border: 2px solid var(--yellow);
       color: var(--yellow);
       font-size: 11px;
     }
-    .mine-btn:active { transform: scale(0.92); background: var(--yellow); color: #050811; }
+    .nuke-btn:active { transform: scale(0.92); }
+
+    .fort-btn {
+      right: 12px;
+      top: 4px;
+      width: 56px;
+      height: 56px;
+      background: rgba(0, 255, 157, 0.28);
+      border: 2px solid var(--green);
+      color: var(--green);
+      font-size: 11px;
+    }
+    .fort-btn:active { transform: scale(0.92); }
+
+    .dash-btn {
+      right: 82px;
+      top: 12px;
+      width: 52px;
+      height: 52px;
+      background: rgba(0, 243, 255, 0.25);
+      border: 2px solid var(--cyan);
+      color: #e0feff;
+      font-size: 10px;
+    }
+    .dash-btn:active { transform: scale(0.92); }
+
+    .mine-btn {
+      left: 0;
+      bottom: 24px;
+      width: 48px;
+      height: 48px;
+      background: rgba(252, 238, 10, 0.22);
+      border: 2px solid var(--yellow);
+      color: var(--yellow);
+      font-size: 10px;
+    }
+    .mine-btn:active { transform: scale(0.92); }
 
     #toast {
       position: fixed;
-      top: 56px;
+      top: 52px;
       left: 50%;
       transform: translateX(-50%);
       z-index: 90;
@@ -512,50 +444,48 @@
       transition: opacity 0.2s;
       white-space: nowrap;
     }
-
     #toast.show { opacity: 1; }
 
-    /* ================== 移动端 / iPad / 竖屏响应式适配 ================== */
+    /* ================== 手机横竖屏旋转完美自适应 ================== */
     @media (max-width: 1080px), (pointer: coarse) {
       #btn-menu-toggle { display: inline-block; }
       .hide-sm { display: none; }
 
       .sidebar {
         position: fixed;
-        top: 48px;
+        top: 46px;
         right: 8px;
-        height: calc(100dvh - 60px);
-        max-height: 560px;
-        transform: translateX(115%);
+        height: calc(100dvh - 56px);
+        max-height: 540px;
+        transform: translateX(118%);
         transition: transform 0.22s ease;
         box-shadow: -8px 0 28px rgba(0, 0, 0, 0.85);
       }
-
-      .sidebar.open {
-        transform: translateX(0);
-      }
-
-      /* 横屏触摸设备（iPad / 横屏手机）：画布最大化 */
-      canvas#game {
-        width: min(96vw, calc((100dvh - 58px) * 1.3333));
-      }
+      .sidebar.open { transform: translateX(0); }
     }
 
-    /* 安卓 / iOS 竖屏专属掌机布局：画布稳居上半屏，手柄在下半屏不遮挡视野 */
+    /* 手机/平板横屏旋转模式：顶部栏更紧凑，战场全屏最大化，手柄半透明悬浮 */
+    @media (orientation: landscape) and (max-height: 620px) {
+      .topbar { height: 36px; font-size: 11px; }
+      .main { height: calc(100dvh - 36px); padding: 2px; }
+      canvas#game { width: min(98vw, calc((100dvh - 42px) * 1.3333)); }
+      .joy-zone { width: 116px; height: 116px; opacity: 0.82; }
+      .action-pad { transform: scale(0.88); transform-origin: right bottom; opacity: 0.86; }
+      .hud-weapon { bottom: 4px; left: 50%; transform: translateX(-50%); font-size: 10px; }
+    }
+
+    /* 手机竖屏旋转模式：战场居上半屏，手柄稳居下半屏空白处不挡视野 */
     @media (orientation: portrait) {
       .main {
         flex-direction: column;
         justify-content: flex-start;
         padding: 8px 6px 0 6px;
       }
-
       canvas#game {
         width: min(98vw, calc((100dvh - 235px) * 1.3333));
       }
-
       .touch-controls {
-        bottom: max(18px, env(safe-area-inset-bottom));
-        padding: 0 18px;
+        bottom: max(16px, env(safe-area-inset-bottom));
       }
     }
   </style>
@@ -564,30 +494,29 @@
   <header class="topbar">
     <div class="brand">
       <span class="dot" id="net-dot"></span>
-      <span>TANK.WAR</span>
+      <span>PANZER.V4</span>
     </div>
     <div class="top-badges">
+      <span class="badge hq" id="hq-badge">🏛️首领:300</span>
       <span class="badge biome" id="biome-badge">🌲 翡翠草地</span>
-      <span class="badge hide-sm" id="net-text">SYNCING</span>
-      <span class="badge hide-sm" id="ping-badge">PING: --</span>
-      <span class="badge" id="player-count">玩家: 1</span>
+      <span class="badge hide-sm" id="player-count">玩家:1</span>
     </div>
     <div class="top-btns">
-      <button class="btn green" id="btn-quick-bot">+AI</button>
-      <button class="btn pink" id="btn-invite">邀请</button>
-      <button class="btn" id="btn-touch-toggle" title="手动开关屏幕触控摇杆">手柄</button>
+      <button class="btn nuke-top" id="btn-nuke-top">☢️核爆[Q]</button>
+      <button class="btn green" id="btn-fort-top">🛡️加固[F]</button>
+      <button class="btn warn" id="btn-quick-bot">+AI</button>
+      <button class="btn" id="btn-touch-toggle">手柄</button>
       <button class="btn hide-sm" id="btn-bgm">BGM:开</button>
-      <button class="btn warn" id="btn-fullscreen" title="手机建议点此横屏全屏">全屏</button>
-      <button class="btn" id="btn-menu-toggle">菜单/战绩</button>
+      <button class="btn" id="btn-menu-toggle">菜单</button>
     </div>
   </header>
 
   <main class="main">
     <div class="arena-wrap">
       <canvas id="game" width="800" height="600"></canvas>
-      <div class="streak-banner" id="streak-banner">DOUBLE KILL // 双杀!</div>
+      <div class="streak-banner" id="streak-banner">DOUBLE KILL!</div>
       <div class="kill-feed" id="kill-feed"></div>
-      <div class="hud-weapon" id="hud-weapon">
+      <div class="hud-weapon">
         <span>主炮: <b id="hud-wp-name">标准穿甲弹</b></span>
         <span id="hud-buff-text"></span>
       </div>
@@ -615,61 +544,58 @@
 
       <div>
         <div class="sec-title">
-          <span>BATTLEFIELD // 地图与 AI</span>
-          <span id="bot-count-label" style="color:#fcee0a;">AI: 0/6</span>
+          <span>BASE & MAP // 守家与场景</span>
+          <span id="bot-count-label" style="color:#fcee0a;">AI:0/6</span>
         </div>
         <div class="row" style="margin-bottom:6px;">
-          <button class="btn warn" id="btn-add-bot" style="flex:1;">+ 添加 AI 机器人</button>
+          <button class="btn warn" id="btn-add-bot" style="flex:1;">+ 投放进攻 AI</button>
           <button class="btn" id="btn-clear-my-bots">清空我的AI</button>
         </div>
         <div class="row" style="margin-bottom:6px;">
-          <button class="btn green" id="btn-switch-biome" style="flex:1;">切换地形 (草/雪/沙/夜)</button>
+          <button class="btn green" id="btn-switch-biome" style="flex:1;">切换场景 (6大地形)</button>
           <button class="btn pink" id="btn-new-map">换新图</button>
         </div>
         <div class="row" style="margin-bottom:6px;">
-          <input class="inp" id="room-input" value="CYBER-MAIN" maxlength="18" />
+          <input class="inp" id="room-input" value="PANZER-V4" maxlength="18" />
           <button class="btn" id="btn-switch-room">切房</button>
-          <button class="btn" id="btn-sfx">音效:开</button>
+          <button class="btn pink" id="btn-invite">邀请</button>
         </div>
-        <div class="emoji-bar">
-          <button class="emoji-btn" data-emoji="🔥">🔥[1]</button>
-          <button class="emoji-btn" data-emoji="😂">😂[2]</button>
-          <button class="emoji-btn" data-emoji="❄️">❄️[3]</button>
-          <button class="emoji-btn" data-emoji="GG">GG[4]</button>
+        <div class="row">
+          <button class="btn" id="btn-sfx" style="flex:1;">音效:开</button>
+          <button class="btn" id="btn-fullscreen" style="flex:1;">手机全屏</button>
         </div>
       </div>
 
       <div style="flex:1;display:flex;flex-direction:column;min-height:0;">
-        <div class="sec-title">SCOREBOARD // 实时战绩</div>
+        <div class="sec-title">SCOREBOARD // 守城战绩</div>
         <div class="leaderboard" id="leaderboard"></div>
       </div>
 
       <div>
-        <div class="sec-title">ARSENAL // 10种炫酷道具</div>
+        <div class="sec-title">CONTROLS // 快捷键</div>
         <div class="legend">
-          <span>WASD</span>移动 | <span>空格</span>开火 | <span>Shift</span>冲刺 | <span>E</span>埋雷<br/>
-          <span>HOM</span>追踪导弹 / <span>NUKE</span>空袭核爆 / <span>ICE</span>冰冻<br/>
-          <span>GHO</span>穿墙幽灵 / <span>LSR</span>贯穿激光 / <span>SPR</span>散弹<br/>
-          <span>RIC</span>跳弹 / <span>RPD</span>狂暴机枪 / <span>SHD</span>护盾 / <span>HP</span>维修
+          <span>WASD</span>移动 | <span>空格</span>开火 | <span>Shift</span>冲刺<br/>
+          <span>Q</span>半屏超级核爆 | <span>F</span>加固首领堡垒 | <span>E</span>埋雷<br/>
+          保护底部中央的 <span>🏛️首领指挥部</span> 不被摧毁！
         </div>
       </div>
     </aside>
   </main>
 
-  <!-- 虚拟摇杆与多点触控手柄（安卓 / iOS / iPad 通用） -->
+  <!-- 虚拟摇杆与弧形多点触控手柄 -->
   <div class="touch-controls" id="touch-controls">
     <div class="joy-zone" id="joy-zone">
       <div class="joy-arrows">
-        <span class="ja-u">▲</span>
-        <span class="ja-d">▼</span>
-        <span class="ja-l">◀</span>
-        <span class="ja-r">▶</span>
+        <span class="ja-u">▲</span><span class="ja-d">▼</span>
+        <span class="ja-l">◀</span><span class="ja-r">▶</span>
       </div>
       <div class="joy-knob" id="joy-knob"></div>
     </div>
     <div class="action-pad">
-      <button class="pad-btn mine-btn" id="btn-touch-mine">MINE<br/>地雷</button>
-      <button class="pad-btn dash-btn" id="btn-touch-dash">DASH<br/>冲刺</button>
+      <button class="pad-btn mine-btn" id="btn-touch-mine">地雷</button>
+      <button class="pad-btn dash-btn" id="btn-touch-dash">冲刺</button>
+      <button class="pad-btn fort-btn" id="btn-touch-fort">🛡️<br/>加固</button>
+      <button class="pad-btn nuke-btn" id="btn-touch-nuke">☢️<br/>核爆</button>
       <button class="pad-btn fire-btn" id="btn-touch-fire">FIRE<br/>开火</button>
     </div>
   </div>
@@ -679,11 +605,11 @@
   <script>
     (() => {
       // =====================================================================
-      // 已预填你的 Supabase 配置，打开链接默认进入同一房间，支持全端联机
+      // 已预填你的 Supabase 联机配置
       // =====================================================================
       const SUPABASE_URL = 'https://uhshuqkxmmiinryqsujh.supabase.co';
       const SUPABASE_ANON_KEY = 'sb_publishable_inprP8DwlqK1xj607ZUTmw_lBLwecUY';
-      const DEFAULT_ROOM = 'CYBER-MAIN';
+      const DEFAULT_ROOM = 'PANZER-V4';
       // =====================================================================
 
       const COLS = 20;
@@ -694,84 +620,78 @@
       const TANK_SIZE = 30;
       const MAX_ROOM_BOTS = 6;
 
-      const SPAWNS = [
-        [1, 1], [18, 13], [18, 1], [1, 13],
-        [9, 1], [10, 13], [1, 7], [18, 7]
+      // 首领指挥部坐标（底部中央 2 格宽）与周围可加固的城墙坐标
+      const HQ_TILES = [{ c: 9, r: 13 }, { c: 10, r: 13 }];
+      const HQ_WALLS = [
+        [8, 12], [9, 12], [10, 12], [11, 12],
+        [8, 13], [11, 13],
+        [8, 14], [9, 14], [10, 14], [11, 14]
       ];
+
+      // 玩家出生点在下半区护卫首领，AI 出生点在上半区发起进攻
+      const PLAYER_SPAWNS = [[6, 13], [13, 13], [3, 13], [16, 13], [6, 11], [13, 11]];
+      const BOT_SPAWNS = [[1, 1], [18, 1], [9, 1], [10, 1], [1, 4], [18, 4]];
 
       const PORTALS = [
-        { c: 3, r: 7, pairIdx: 1, color: '#00f3ff' },
-        { c: 16, r: 7, pairIdx: 0, color: '#ff00ea' }
+        { c: 2, r: 7, pairIdx: 1, color: '#00f3ff' },
+        { c: 17, r: 7, pairIdx: 0, color: '#ff00ea' }
       ];
 
-      // 4大真实主题地形配置
+      // 6大多元真实场景
       const BIOMES = [
         {
-          id: 'grass',
-          label: '🌲 翡翠草地',
-          groundA: '#2d5a27',
-          groundB: '#35692e',
-          speck: '#48823c',
-          brickFill: '#a64d2b',
-          brickStroke: '#6b2c15',
-          rockFill: '#5a6670',
-          rockStroke: '#38424a',
-          bushFill: 'rgba(26, 98, 38, 0.78)',
-          bushStroke: '#52c44c',
-          waterFill: '#1a6ea8',
-          weather: 'leaf'
+          id: 'grass', label: '🌲 翡翠草地',
+          groundA: '#2d5a27', groundB: '#35692e', speck: '#48823c',
+          brickFill: '#a64d2b', brickStroke: '#6b2c15',
+          rockFill: '#5a6670', rockStroke: '#38424a',
+          bushFill: 'rgba(26, 98, 38, 0.8)', bushStroke: '#52c44c',
+          waterFill: '#1a6ea8', weather: 'leaf'
         },
         {
-          id: 'snow',
-          label: '❄️ 极地雪山',
-          groundA: '#cddde8',
-          groundB: '#ddeaf2',
-          speck: '#ffffff',
-          brickFill: '#7b99b0',
-          brickStroke: '#4c687d',
-          rockFill: '#4a5a6a',
-          rockStroke: '#2b3845',
-          bushFill: 'rgba(34, 88, 76, 0.82)',
-          bushStroke: '#d9f2ff',
-          waterFill: '#2979a8',
-          weather: 'snow'
+          id: 'snow', label: '❄️ 极地雪山',
+          groundA: '#cddde8', groundB: '#ddeaf2', speck: '#ffffff',
+          brickFill: '#7b99b0', brickStroke: '#4c687d',
+          rockFill: '#4a5a6a', rockStroke: '#2b3845',
+          bushFill: 'rgba(34, 88, 76, 0.84)', bushStroke: '#d9f2ff',
+          waterFill: '#2979a8', weather: 'snow'
         },
         {
-          id: 'desert',
-          label: '🏜️ 烈日荒漠',
-          groundA: '#c29653',
-          groundB: '#cfa35e',
-          speck: '#e0bc7b',
-          brickFill: '#a35b33',
-          brickStroke: '#6e3619',
-          rockFill: '#7a5943',
-          rockStroke: '#4f3728',
-          bushFill: 'rgba(65, 117, 46, 0.8)',
-          bushStroke: '#92cc5e',
-          waterFill: '#1c869c',
-          weather: 'sand'
+          id: 'desert', label: '🏜️ 烈日荒漠',
+          groundA: '#c29653', groundB: '#cfa35e', speck: '#e0bc7b',
+          brickFill: '#a35b33', brickStroke: '#6e3619',
+          rockFill: '#7a5943', rockStroke: '#4f3728',
+          bushFill: 'rgba(65, 117, 46, 0.82)', bushStroke: '#92cc5e',
+          waterFill: '#1c869c', weather: 'sand'
         },
         {
-          id: 'cyber',
-          label: '🌋 赛博夜战',
-          groundA: '#060a16',
-          groundB: '#091022',
-          speck: '#0e1b38',
-          brickFill: 'rgba(255, 140, 0, 0.3)',
-          brickStroke: '#ff9d00',
-          rockFill: 'rgba(0, 243, 255, 0.22)',
-          rockStroke: '#00f3ff',
-          bushFill: 'rgba(0, 255, 136, 0.28)',
-          bushStroke: '#00ff88',
-          waterFill: 'rgba(0, 110, 255, 0.35)',
-          weather: 'spark'
+          id: 'volcano', label: '🌋 熔岩火山',
+          groundA: '#241b1e', groundB: '#302226', speck: '#592920',
+          brickFill: '#6e3124', brickStroke: '#ff5500',
+          rockFill: '#3b3336', rockStroke: '#1a1416',
+          bushFill: 'rgba(80, 35, 35, 0.78)', bushStroke: '#ff6a00',
+          waterFill: '#e83b00', weather: 'ember'
+        },
+        {
+          id: 'city', label: '🏙️ 废土都市',
+          groundA: '#363b42', groundB: '#41474f', speck: '#58606b',
+          brickFill: '#8c6248', brickStroke: '#4f3728',
+          rockFill: '#68737d', rockStroke: '#2e343b',
+          bushFill: 'rgba(46, 102, 58, 0.8)', bushStroke: '#73bd77',
+          waterFill: '#2c5364', weather: 'rain'
+        },
+        {
+          id: 'cyber', label: '🌌 赛博夜战',
+          groundA: '#060a16', groundB: '#091022', speck: '#0e1b38',
+          brickFill: 'rgba(255, 140, 0, 0.3)', brickStroke: '#ff9d00',
+          rockFill: 'rgba(0, 243, 255, 0.22)', rockStroke: '#00f3ff',
+          bushFill: 'rgba(0, 255, 136, 0.28)', bushStroke: '#00ff88',
+          waterFill: 'rgba(0, 110, 255, 0.35)', weather: 'spark'
         }
       ];
 
       const WEAPON_NAMES = {
         NORMAL: '标准穿甲弹',
         HOM: '🚀 追踪导弹',
-        NUKE: '☢️ 战术空袭',
         ICE: '❄️ 极寒冰冻弹',
         LSR: '⚡ 贯穿激光炮',
         SPR: '💥 五连霰弹',
@@ -779,71 +699,41 @@
         RPD: '🔥 狂暴加特林'
       };
 
-      // ================== 1. Web Audio 动感背景音乐 + 战斗音效 ==================
-      let audioCtx = null;
-      let sfxOn = true;
-      let bgmOn = true;
-      let bgmStarted = false;
-      let bgmStep = 0;
-
-      const BASS_NOTES = [73.42, 73.42, 146.83, 73.42, 87.31, 87.31, 98.00, 110.00,
-                          73.42, 73.42, 146.83, 73.42, 110.00, 98.00, 87.31, 65.41];
-      const LEAD_NOTES = [293.66, 0, 349.23, 440.00, 0, 392.00, 349.23, 329.63,
-                          293.66, 0, 440.00, 523.25, 493.88, 0, 440.00, 349.23];
+      // ================== 1. Web Audio 合成音乐与战斗音效 ==================
+      let audioCtx = null, sfxOn = true, bgmOn = true, bgmStarted = false, bgmStep = 0;
+      const BASS_NOTES = [73.42, 73.42, 146.83, 73.42, 87.31, 87.31, 98.00, 110.00, 73.42, 73.42, 146.83, 73.42, 110.00, 98.00, 87.31, 65.41];
+      const LEAD_NOTES = [293.66, 0, 349.23, 440.00, 0, 392.00, 349.23, 329.63, 293.66, 0, 440.00, 523.25, 493.88, 0, 440.00, 349.23];
 
       function initAudio() {
         if (!audioCtx) {
           const AC = window.AudioContext || window.webkitAudioContext;
           if (AC) audioCtx = new AC();
         }
-        if (audioCtx && audioCtx.state === 'suspended') {
-          audioCtx.resume().catch(() => {});
-        }
-        if (!bgmStarted && audioCtx) {
-          bgmStarted = true;
-          startBgmLoop();
-        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        if (!bgmStarted && audioCtx) { bgmStarted = true; startBgmLoop(); }
       }
 
       function startBgmLoop() {
         setInterval(() => {
           if (!bgmOn || !audioCtx || audioCtx.state !== 'running') return;
           try {
-            const now = audioCtx.currentTime;
-            const step = bgmStep % 16;
-            bgmStep++;
-
-            const bassFreq = BASS_NOTES[step];
-            if (bassFreq > 0) {
-              const osc = audioCtx.createOscillator();
-              const filter = audioCtx.createBiquadFilter();
-              const gain = audioCtx.createGain();
-              osc.type = 'sawtooth';
-              osc.frequency.setValueAtTime(bassFreq, now);
-              filter.type = 'lowpass';
-              filter.frequency.setValueAtTime(step % 4 === 0 ? 500 : 320, now);
-              filter.frequency.exponentialRampToValueAtTime(140, now + 0.11);
-              gain.gain.setValueAtTime(0.026, now);
-              gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
-              osc.connect(filter);
-              filter.connect(gain);
-              gain.connect(audioCtx.destination);
-              osc.start(now);
-              osc.stop(now + 0.115);
+            const now = audioCtx.currentTime, step = bgmStep++ % 16;
+            const bf = BASS_NOTES[step];
+            if (bf > 0) {
+              const o = audioCtx.createOscillator(), f = audioCtx.createBiquadFilter(), g = audioCtx.createGain();
+              o.type = 'sawtooth'; o.frequency.setValueAtTime(bf, now);
+              f.type = 'lowpass'; f.frequency.setValueAtTime(420, now); f.frequency.exponentialRampToValueAtTime(140, now + 0.11);
+              g.gain.setValueAtTime(0.022, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+              o.connect(f); f.connect(g); g.connect(audioCtx.destination);
+              o.start(now); o.stop(now + 0.115);
             }
-
-            const leadFreq = LEAD_NOTES[step];
-            if (leadFreq > 0) {
-              const osc2 = audioCtx.createOscillator();
-              const gain2 = audioCtx.createGain();
-              osc2.type = 'triangle';
-              osc2.frequency.setValueAtTime(leadFreq, now);
-              gain2.gain.setValueAtTime(0.015, now);
-              gain2.gain.exponentialRampToValueAtTime(0.0008, now + 0.21);
-              osc2.connect(gain2);
-              gain2.connect(audioCtx.destination);
-              osc2.start(now);
-              osc2.stop(now + 0.22);
+            const lf = LEAD_NOTES[step];
+            if (lf > 0) {
+              const o2 = audioCtx.createOscillator(), g2 = audioCtx.createGain();
+              o2.type = 'triangle'; o2.frequency.setValueAtTime(lf, now);
+              g2.gain.setValueAtTime(0.013, now); g2.gain.exponentialRampToValueAtTime(0.0008, now + 0.21);
+              o2.connect(g2); g2.connect(audioCtx.destination);
+              o2.start(now); o2.stop(now + 0.22);
             }
           } catch (_) {}
         }, 122);
@@ -855,273 +745,176 @@
         if (!audioCtx) return;
         try {
           const now = audioCtx.currentTime;
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-
+          const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.connect(g); g.connect(audioCtx.destination);
           if (type === 'shoot') {
-            osc.type = 'square';
-            osc.frequency.setValueAtTime(520, now);
-            osc.frequency.exponentialRampToValueAtTime(130, now + 0.08);
-            gain.gain.setValueAtTime(0.05, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-            osc.start(now); osc.stop(now + 0.08);
-          } else if (type === 'missile') {
-            osc.type = 'sawtooth';
-            osc.frequency.setValueAtTime(280, now);
-            osc.frequency.exponentialRampToValueAtTime(620, now + 0.18);
-            gain.gain.setValueAtTime(0.06, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-            osc.start(now); osc.stop(now + 0.18);
+            o.type = 'square'; o.frequency.setValueAtTime(520, now); o.frequency.exponentialRampToValueAtTime(130, now + 0.08);
+            g.gain.setValueAtTime(0.05, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+            o.start(now); o.stop(now + 0.08);
           } else if (type === 'siren') {
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(750, now);
-            osc.frequency.linearRampToValueAtTime(1150, now + 0.22);
-            osc.frequency.linearRampToValueAtTime(750, now + 0.44);
-            gain.gain.setValueAtTime(0.07, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.46);
-            osc.start(now); osc.stop(now + 0.46);
-          } else if (type === 'ice') {
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(1600, now);
-            osc.frequency.exponentialRampToValueAtTime(900, now + 0.16);
-            gain.gain.setValueAtTime(0.06, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-            osc.start(now); osc.stop(now + 0.16);
-          } else if (type === 'laser') {
-            osc.type = 'sawtooth';
-            osc.frequency.setValueAtTime(1250, now);
-            osc.frequency.exponentialRampToValueAtTime(180, now + 0.22);
-            gain.gain.setValueAtTime(0.085, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-            osc.start(now); osc.stop(now + 0.22);
-          } else if (type === 'dash') {
-            osc.type = 'sawtooth';
-            osc.frequency.setValueAtTime(220, now);
-            osc.frequency.exponentialRampToValueAtTime(680, now + 0.14);
-            gain.gain.setValueAtTime(0.055, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-            osc.start(now); osc.stop(now + 0.14);
-          } else if (type === 'portal') {
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(320, now);
-            osc.frequency.exponentialRampToValueAtTime(1100, now + 0.18);
-            gain.gain.setValueAtTime(0.065, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-            osc.start(now); osc.stop(now + 0.18);
-          } else if (type === 'brick') {
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(190, now);
-            osc.frequency.exponentialRampToValueAtTime(65, now + 0.08);
-            gain.gain.setValueAtTime(0.065, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
-            osc.start(now); osc.stop(now + 0.08);
-          } else if (type === 'steel') {
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(1180, now);
-            osc.frequency.exponentialRampToValueAtTime(760, now + 0.05);
-            gain.gain.setValueAtTime(0.045, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
-            osc.start(now); osc.stop(now + 0.05);
+            o.type = 'sawtooth'; o.frequency.setValueAtTime(600, now); o.frequency.linearRampToValueAtTime(1200, now + 0.35);
+            o.frequency.linearRampToValueAtTime(600, now + 0.7);
+            g.gain.setValueAtTime(0.08, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.72);
+            o.start(now); o.stop(now + 0.72);
+          } else if (type === 'nuke_boom') {
+            o.type = 'sawtooth'; o.frequency.setValueAtTime(130, now); o.frequency.exponentialRampToValueAtTime(16, now + 0.9);
+            g.gain.setValueAtTime(0.24, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+            o.start(now); o.stop(now + 0.92);
+          } else if (type === 'fortify') {
+            o.type = 'triangle'; o.frequency.setValueAtTime(330, now); o.frequency.setValueAtTime(495, now + 0.08);
+            o.frequency.setValueAtTime(660, now + 0.16);
+            g.gain.setValueAtTime(0.08, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+            o.start(now); o.stop(now + 0.34);
           } else if (type === 'boom') {
-            osc.type = 'sawtooth';
-            osc.frequency.setValueAtTime(160, now);
-            osc.frequency.exponentialRampToValueAtTime(20, now + 0.44);
-            gain.gain.setValueAtTime(0.16, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.44);
-            osc.start(now); osc.stop(now + 0.44);
-          } else if (type === 'kill_fanfare') {
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(523.25, now);
-            osc.frequency.setValueAtTime(659.25, now + 0.07);
-            osc.frequency.setValueAtTime(783.99, now + 0.14);
-            osc.frequency.setValueAtTime(1046.5, now + 0.21);
-            gain.gain.setValueAtTime(0.085, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
-            osc.start(now); osc.stop(now + 0.36);
+            o.type = 'sawtooth'; o.frequency.setValueAtTime(160, now); o.frequency.exponentialRampToValueAtTime(22, now + 0.42);
+            g.gain.setValueAtTime(0.15, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+            o.start(now); o.stop(now + 0.42);
+          } else if (type === 'laser') {
+            o.type = 'sawtooth'; o.frequency.setValueAtTime(1250, now); o.frequency.exponentialRampToValueAtTime(180, now + 0.22);
+            g.gain.setValueAtTime(0.08, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+            o.start(now); o.stop(now + 0.22);
           } else if (type === 'powerup') {
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(440, now);
-            osc.frequency.setValueAtTime(660, now + 0.06);
-            osc.frequency.setValueAtTime(920, now + 0.12);
-            gain.gain.setValueAtTime(0.065, now);
-            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
-            osc.start(now); osc.stop(now + 0.2);
+            o.type = 'triangle'; o.frequency.setValueAtTime(440, now); o.frequency.setValueAtTime(880, now + 0.1);
+            g.gain.setValueAtTime(0.06, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+            o.start(now); o.stop(now + 0.2);
+          } else {
+            o.type = 'triangle'; o.frequency.setValueAtTime(220, now); o.frequency.exponentialRampToValueAtTime(80, now + 0.08);
+            g.gain.setValueAtTime(0.05, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+            o.start(now); o.stop(now + 0.08);
           }
         } catch (_) {}
       }
 
-      // ================== 2. 游戏核心状态与预渲染地面引擎 ==================
+      // ================== 2. 核心状态与首领基地状态 ==================
       const $ = (id) => document.getElementById(id);
-      const canvas = $('game');
-      const ctx = canvas.getContext('2d');
-
-      // 离屏画布缓存真实感地形贴图，保证60帧满帧流畅
+      const canvas = $('game'), ctx = canvas.getContext('2d');
       const groundCanvas = document.createElement('canvas');
-      groundCanvas.width = W;
-      groundCanvas.height = H;
+      groundCanvas.width = W; groundCanvas.height = H;
       const gCtx = groundCanvas.getContext('2d');
 
       const params = new URLSearchParams(window.location.search);
       let roomId = sanitizeRoom(params.get('room') || DEFAULT_ROOM);
 
-      const prefixes = ['幽灵', '雪豹', '雷霆', '重装', '零号', '苍鹰', '极光', '暗影'];
+      const prefixes = ['铁卫', '雪豹', '雷霆', '重装', '苍鹰', '极光', '龙骑'];
       const myId = 'P_' + Math.random().toString(36).slice(2, 9);
       let myName = prefixes[Math.floor(Math.random() * prefixes.length)] + '-' + Math.floor(10 + Math.random() * 89);
       const palette = ['#00f3ff', '#ff3b6b', '#fcee0a', '#00ff9d', '#ff8c00'];
       let myColor = palette[Math.floor(Math.random() * palette.length)];
       const joinedAt = Date.now();
 
-      let sb = null;
-      let channel = null;
-      let isHost = false;
+      let sb = null, channel = null, isHost = false;
+      let biomeIdx = 0, mapSeed = 2088;
+      let grid = [], brickHp = {}, destroyedTiles = {};
 
-      let biomeIdx = 0; // 0: grass, 1: snow, 2: desert, 3: cyber
-      let mapSeed = 2077;
-      let grid = [];
-      let brickHp = {};
-      let destroyedTiles = {};
+      // 首领指挥部状态
+      let hqHp = 300;
+      const HQ_MAX_HP = 300;
+      let hqFortifyUntil = 0; // 加固钢墙持续时间
+      let hqFallenUntil = 0;
+
+      // 技能冷却（核爆进场即就绪！）
+      let lastNukeTime = 0;
+      const NUKE_CD = 20000;
+      let lastFortTime = 0;
+      const FORT_CD = 12000;
 
       let me = null;
-      const remotes = new Map();
-      const myBots = new Map();
-      const remoteBots = new Map();
+      const remotes = new Map(), myBots = new Map(), remoteBots = new Map();
+      const bullets = [], laserBeams = [], nukes = [], mines = [], powerups = [];
+      const particles = [], shockwaves = [], scorchMarks = [], floatingTexts = [], afterimages = [], weatherParticles = [];
+      let shakeTime = 0, flashAlpha = 0;
 
-      const bullets = [];
-      const laserBeams = [];
-      const airstrikes = [];
-      const mines = [];
-      const powerups = [];
-      const particles = [];
-      const shockwaves = [];
-      const scorchMarks = [];
-      const floatingTexts = [];
-      const afterimages = [];
-      const weatherParticles = [];
-      let shakeTime = 0;
-      let flashAlpha = 0;
-
-      function getCurrentBiome() {
-        return BIOMES[biomeIdx % BIOMES.length];
-      }
-
-      function sanitizeRoom(str) {
-        return String(str || '').trim().replace(/[^a-zA-Z0-9_-]/g, '') || DEFAULT_ROOM;
-      }
+      function getCurrentBiome() { return BIOMES[biomeIdx % BIOMES.length]; }
+      function sanitizeRoom(s) { return String(s || '').trim().replace(/[^a-zA-Z0-9_-]/g, '') || DEFAULT_ROOM; }
 
       function showToast(msg) {
-        const t = $('toast');
-        t.textContent = msg;
-        t.classList.add('show');
-        clearTimeout(t._tid);
-        t._tid = setTimeout(() => t.classList.remove('show'), 2200);
+        const t = $('toast'); t.textContent = msg; t.classList.add('show');
+        clearTimeout(t._tid); t._tid = setTimeout(() => t.classList.remove('show'), 2200);
       }
-
-      function showStreakBanner(text) {
-        const el = $('streak-banner');
-        el.textContent = text;
-        el.classList.add('show');
-        clearTimeout(el._tid);
-        el._tid = setTimeout(() => el.classList.remove('show'), 2600);
+      function showBanner(text) {
+        const el = $('streak-banner'); el.textContent = text; el.classList.add('show');
+        clearTimeout(el._tid); el._tid = setTimeout(() => el.classList.remove('show'), 2800);
       }
-
       function addKillFeed(text) {
-        const box = $('kill-feed');
-        const el = document.createElement('div');
-        el.className = 'kill-item';
-        el.textContent = text;
-        box.appendChild(el);
+        const box = $('kill-feed'), el = document.createElement('div');
+        el.className = 'kill-item'; el.textContent = text; box.appendChild(el);
         if (box.children.length > 5) box.removeChild(box.firstChild);
         setTimeout(() => el.remove(), 4200);
       }
-
-      function addFloatingText(x, y, text, color = '#ffffff') {
+      function addFloatingText(x, y, text, color = '#fff') {
         floatingTexts.push({ x, y, text, color, life: 0.95, maxLife: 0.95 });
       }
 
-      function spawnKillExplosion(x, y, color, big = false) {
-        spawnParticles(x, y, color, big ? 48 : 30, big ? 260 : 200);
-        spawnParticles(x, y, '#fcee0a', big ? 28 : 16, big ? 210 : 150);
-        shockwaves.push({ x, y, radius: 6, maxRadius: big ? 120 : 78, color, life: 0.45, maxLife: 0.45 });
-        scorchMarks.push({ x, y, radius: big ? 30 : 18, alpha: 0.46 });
+      function spawnExplosion(x, y, color, radius = 78, mega = false) {
+        spawnParticles(x, y, color, mega ? 85 : 30, mega ? 340 : 200);
+        spawnParticles(x, y, '#fcee0a', mega ? 50 : 16, mega ? 260 : 140);
+        shockwaves.push({ x, y, radius: 10, maxRadius: radius, color, life: mega ? 0.75 : 0.42, maxLife: mega ? 0.75 : 0.42 });
+        if (mega) {
+          shockwaves.push({ x, y, radius: 5, maxRadius: radius * 0.65, color: '#ffffff', life: 0.55, maxLife: 0.55 });
+        }
+        scorchMarks.push({ x, y, radius: mega ? 55 : 18, alpha: 0.48 });
         if (scorchMarks.length > 26) scorchMarks.shift();
-        flashAlpha = big ? 0.34 : 0.2;
-        shakeTime = big ? 0.5 : 0.32;
-        playSfx('boom');
-      }
-
-      function handleKillStreakAnnounce(attackerName, streak) {
-        if (streak === 2) { showStreakBanner(`${attackerName} // DOUBLE KILL 双杀!`); playSfx('kill_fanfare'); }
-        else if (streak === 3) { showStreakBanner(`${attackerName} // TRIPLE KILL 三杀!`); playSfx('kill_fanfare'); }
-        else if (streak === 4) { showStreakBanner(`${attackerName} // MEGA KILL 四杀超神!`); playSfx('kill_fanfare'); }
-        else if (streak >= 5) { showStreakBanner(`${attackerName} // UNSTOPPABLE (${streak}连杀)!`); playSfx('kill_fanfare'); }
+        flashAlpha = mega ? 0.65 : 0.2;
+        shakeTime = mega ? 0.85 : 0.32;
+        playSfx(mega ? 'nuke_boom' : 'boom');
       }
 
       function mulberry32(seed) {
         let a = seed >>> 0;
         return function () {
-          a |= 0;
-          a = (a + 0x6D2B79F5) | 0;
+          a |= 0; a = (a + 0x6D2B79F5) | 0;
           let t = Math.imul(a ^ (a >>> 15), 1 | a);
           t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
           return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
         };
       }
 
-      // 预渲染逼真地表质感（草叶、雪坡、沙丘、霓虹网格）
       function bakeGroundTexture(seed, biome) {
-        const rng = mulberry32(seed + 999);
+        const rng = mulberry32(seed + 777);
         gCtx.fillStyle = biome.groundA;
         gCtx.fillRect(0, 0, W, H);
 
-        // 大块自然地貌斑块
         for (let i = 0; i < 48; i++) {
-          const x = rng() * W;
-          const y = rng() * H;
-          const rx = 28 + rng() * 70;
-          const ry = 18 + rng() * 45;
-          gCtx.fillStyle = biome.groundB;
-          gCtx.globalAlpha = 0.45;
-          gCtx.beginPath();
-          gCtx.ellipse(x, y, rx, ry, rng() * Math.PI, 0, Math.PI * 2);
-          gCtx.fill();
+          gCtx.fillStyle = biome.groundB; gCtx.globalAlpha = 0.45;
+          gCtx.beginPath(); gCtx.ellipse(rng() * W, rng() * H, 28 + rng() * 68, 18 + rng() * 44, rng() * Math.PI, 0, Math.PI * 2); gCtx.fill();
         }
         gCtx.globalAlpha = 1;
 
-        if (biome.id === 'grass') {
-          // 草丛小叶片与野花点缀
-          for (let i = 0; i < 260; i++) {
+        if (biome.id === 'city') {
+          // 废土都市十字柏油马路与斑马线
+          gCtx.fillStyle = '#25292e';
+          gCtx.fillRect(0, 260, W, 80);
+          gCtx.fillRect(360, 0, 80, H);
+          gCtx.strokeStyle = 'rgba(252, 238, 10, 0.45)';
+          gCtx.lineWidth = 2; gCtx.setLineDash([14, 14]);
+          gCtx.beginPath(); gCtx.moveTo(0, 300); gCtx.lineTo(W, 300); gCtx.moveTo(400, 0); gCtx.lineTo(400, H); gCtx.stroke();
+          gCtx.setLineDash([]);
+        } else if (biome.id === 'volcano') {
+          // 火山熔岩裂纹
+          gCtx.strokeStyle = 'rgba(255, 80, 0, 0.25)'; gCtx.lineWidth = 2;
+          for (let i = 0; i < 24; i++) {
             const x = rng() * W, y = rng() * H;
+            gCtx.beginPath(); gCtx.moveTo(x, y); gCtx.lineTo(x + 28, y + 14); gCtx.lineTo(x + 45, y - 6); gCtx.stroke();
+          }
+        } else if (biome.id === 'grass') {
+          for (let i = 0; i < 240; i++) {
             gCtx.fillStyle = rng() > 0.15 ? biome.speck : '#e8dc6b';
-            gCtx.fillRect(x, y, 2, 4);
+            gCtx.fillRect(rng() * W, rng() * H, 2, 4);
           }
         } else if (biome.id === 'snow') {
-          // 雪地反光与风吹雪脊
-          gCtx.strokeStyle = 'rgba(255,255,255,0.55)';
-          gCtx.lineWidth = 2;
-          for (let i = 0; i < 38; i++) {
+          gCtx.strokeStyle = 'rgba(255,255,255,0.55)'; gCtx.lineWidth = 2;
+          for (let i = 0; i < 36; i++) {
             const x = rng() * W, y = rng() * H;
-            gCtx.beginPath();
-            gCtx.moveTo(x, y);
-            gCtx.quadraticCurveTo(x + 25, y - 6, x + 50, y + 2);
-            gCtx.stroke();
+            gCtx.beginPath(); gCtx.moveTo(x, y); gCtx.quadraticCurveTo(x + 25, y - 6, x + 50, y + 2); gCtx.stroke();
           }
         } else if (biome.id === 'desert') {
-          // 沙漠风蚀波纹
-          gCtx.strokeStyle = 'rgba(130, 82, 32, 0.22)';
-          gCtx.lineWidth = 2;
-          for (let i = 0; i < 55; i++) {
+          gCtx.strokeStyle = 'rgba(130, 82, 32, 0.22)'; gCtx.lineWidth = 2;
+          for (let i = 0; i < 50; i++) {
             const x = rng() * W, y = rng() * H;
-            gCtx.beginPath();
-            gCtx.moveTo(x, y);
-            gCtx.bezierCurveTo(x + 20, y - 5, x + 40, y + 5, x + 65, y);
-            gCtx.stroke();
+            gCtx.beginPath(); gCtx.moveTo(x, y); gCtx.bezierCurveTo(x + 20, y - 5, x + 40, y + 5, x + 65, y); gCtx.stroke();
           }
         } else {
-          // 赛博网格
-          gCtx.strokeStyle = 'rgba(0, 243, 255, 0.08)';
-          gCtx.lineWidth = 1;
+          gCtx.strokeStyle = 'rgba(0, 243, 255, 0.08)'; gCtx.lineWidth = 1;
           for (let c = 0; c <= COLS; c++) { gCtx.beginPath(); gCtx.moveTo(c * TILE, 0); gCtx.lineTo(c * TILE, H); gCtx.stroke(); }
           for (let r = 0; r <= ROWS; r++) { gCtx.beginPath(); gCtx.moveTo(0, r * TILE); gCtx.lineTo(W, r * TILE); gCtx.stroke(); }
         }
@@ -1130,16 +923,29 @@
       function initWeather() {
         weatherParticles.length = 0;
         const b = getCurrentBiome();
-        const count = b.weather === 'snow' ? 65 : 28;
+        const count = (b.weather === 'snow' || b.weather === 'rain') ? 65 : 30;
         for (let i = 0; i < count; i++) {
           weatherParticles.push({
-            x: Math.random() * W,
-            y: Math.random() * H,
-            vx: b.weather === 'sand' ? 75 + Math.random() * 45 : (b.weather === 'snow' ? -15 + Math.random() * 30 : 22 + Math.random() * 18),
-            vy: b.weather === 'snow' ? 28 + Math.random() * 35 : (b.weather === 'sand' ? 12 + Math.random() * 12 : 16 + Math.random() * 18),
-            size: b.weather === 'snow' ? 2 + Math.random() * 2.5 : 3 + Math.random() * 2,
+            x: Math.random() * W, y: Math.random() * H,
+            vx: b.weather === 'sand' ? 85 : (b.weather === 'rain' ? -20 : (b.weather === 'ember' ? (Math.random() - 0.5) * 20 : 18)),
+            vy: b.weather === 'ember' ? -(25 + Math.random() * 35) : (b.weather === 'rain' ? 240 : 25 + Math.random() * 25),
+            size: b.weather === 'snow' ? 2 + Math.random() * 2.5 : 3,
             phase: Math.random() * Math.PI * 2
           });
+        }
+      }
+
+      function buildHqFortress(isSteel = false) {
+        for (const [c, r] of HQ_WALLS) {
+          if (r >= ROWS) continue;
+          grid[r][c] = isSteel ? 2 : 1;
+          const key = `${c},${r}`;
+          if (isSteel) delete brickHp[key];
+          else brickHp[key] = 2;
+          delete destroyedTiles[key];
+        }
+        for (const h of HQ_TILES) {
+          grid[h.r][h.c] = 8; // 8 = 首领指挥部
         }
       }
 
@@ -1150,55 +956,48 @@
         $('biome-badge').textContent = biome.label;
 
         destroyedTiles = { ...destroyedMap };
-        brickHp = {};
-        scorchMarks.length = 0;
+        brickHp = {}; scorchMarks.length = 0;
         const rng = mulberry32(seed);
         grid = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
 
-        // 0空地, 1可摧毁掩体(砖/冰墙/土墙), 2不可摧毁山岩/钢墙, 3隐身树林/草丛, 4河流, 5高爆红油桶, 6滑行冰面/加速带, 7木桥(可过河)
+        const allSpawns = [...PLAYER_SPAWNS, ...BOT_SPAWNS];
         for (let r = 0; r < ROWS; r++) {
           for (let c = 0; c < Math.ceil(COLS / 2); c++) {
             const mc = COLS - 1 - c;
-            const nearSpawn = SPAWNS.some(([sc, sr]) =>
+            // 留出首领堡垒区域
+            if (r >= 11 && c >= 7) continue;
+            const nearSpawn = allSpawns.some(([sc, sr]) =>
               (Math.abs(sc - c) <= 1 && Math.abs(sr - r) <= 1) ||
               (Math.abs(sc - mc) <= 1 && Math.abs(sr - r) <= 1)
             );
-            const nearPortal = PORTALS.some((p) =>
-              (Math.abs(p.c - c) <= 1 && Math.abs(p.r - r) <= 1) ||
-              (Math.abs(p.c - mc) <= 1 && Math.abs(p.r - r) <= 1)
-            );
+            const nearPortal = PORTALS.some((p) => (Math.abs(p.c - c) <= 1 && Math.abs(p.r - r) <= 1) || (Math.abs(p.c - mc) <= 1 && Math.abs(p.r - r) <= 1));
             if (nearSpawn || nearPortal) continue;
 
             const roll = rng();
             let tile = 0;
-            if (roll < 0.20) tile = 1;       // 可破坏掩体
-            else if (roll < 0.26) tile = 2;  // 山岩/钢墙
-            else if (roll < 0.34) tile = 3;  // 隐身树林/草丛
-            else if (roll < 0.385) tile = 4; // 河流
-            else if (roll < 0.425) tile = 5; // 高爆红油桶
-            else if (roll < 0.47) tile = 6;  // 冰面(雪地滑行) 或 加速带
+            if (roll < 0.20) tile = 1;
+            else if (roll < 0.255) tile = 2;
+            else if (roll < 0.335) tile = 3;
+            else if (roll < 0.38) tile = 4;
+            else if (roll < 0.42) tile = 5;
+            else if (roll < 0.46) tile = 6;
 
-            grid[r][c] = tile;
-            grid[r][mc] = tile;
-            if (tile === 1) {
-              brickHp[`${c},${r}`] = 2;
-              brickHp[`${mc},${r}`] = 2;
-            } else if (tile === 5) {
-              brickHp[`${c},${r}`] = 1;
-              brickHp[`${mc},${r}`] = 1;
-            }
+            grid[r][c] = tile; grid[r][mc] = tile;
+            if (tile === 1) { brickHp[`${c},${r}`] = 2; brickHp[`${mc},${r}`] = 2; }
+            else if (tile === 5) { brickHp[`${c},${r}`] = 1; brickHp[`${mc},${r}`] = 1; }
           }
         }
 
-        // 在地图中央修一座横跨的木桥/通道，增强地形真实感
+        // 修建首领指挥部与围墙
+        buildHqFortress(Date.now() < hqFortifyUntil);
+
         if (grid[7][9] === 4) grid[7][9] = 7;
         if (grid[7][10] === 4) grid[7][10] = 7;
 
         for (const [key, hp] of Object.entries(destroyedTiles)) {
           const [c, r] = key.split(',').map(Number);
           if (grid[r] && (grid[r][c] === 1 || grid[r][c] === 5)) {
-            if (hp <= 0) { grid[r][c] = 0; delete brickHp[key]; }
-            else brickHp[key] = hp;
+            if (hp <= 0) { grid[r][c] = 0; delete brickHp[key]; } else brickHp[key] = hp;
           }
         }
 
@@ -1210,77 +1009,42 @@
         return [me, ...remotes.values(), ...myBots.values(), ...remoteBots.values()].filter(Boolean);
       }
 
-      function pickSpawnPos(idxSeed = 0) {
-        for (let i = 0; i < SPAWNS.length; i++) {
-          const [c, r] = SPAWNS[(idxSeed + i) % SPAWNS.length];
-          const px = c * TILE + (TILE - TANK_SIZE) / 2;
-          const py = r * TILE + (TILE - TANK_SIZE) / 2;
+      function pickSpawnPos(isBot = false, idxSeed = 0) {
+        const list = isBot ? BOT_SPAWNS : PLAYER_SPAWNS;
+        for (let i = 0; i < list.length; i++) {
+          const [c, r] = list[(idxSeed + i) % list.length];
+          const px = c * TILE + (TILE - TANK_SIZE) / 2, py = r * TILE + (TILE - TANK_SIZE) / 2;
           if (!collidesTank(px, py, '__probe__', false)) return { x: px, y: py };
         }
-        return { x: TILE + 5, y: TILE + 5 };
+        return { x: isBot ? 45 : 245, y: isBot ? 45 : 525 };
       }
 
       function createMyTank() {
-        const pos = pickSpawnPos(Math.floor(Math.random() * SPAWNS.length));
+        const pos = pickSpawnPos(false, Math.floor(Math.random() * PLAYER_SPAWNS.length));
         const now = Date.now();
         me = {
-          id: myId,
-          name: myName,
-          color: myColor,
-          x: pos.x,
-          y: pos.y,
-          vx: 0,
-          vy: 0,
-          slideVx: 0,
-          slideVy: 0,
-          dir: 'up',
-          hp: 100,
-          maxHp: 100,
-          alive: true,
-          respawnAt: 0,
-          shieldUntil: now + 3000,
-          weapon: 'NORMAL',
-          weaponUntil: 0,
-          speedUntil: 0,
-          freezeUntil: 0,
-          ghostUntil: 0,
-          dashUntil: 0,
-          lastDash: 0,
-          lastMine: 0,
-          portalCd: 0,
-          lastShot: 0,
-          recoil: 0,
-          kills: 0,
-          streak: 0,
-          emoji: '',
-          emojiUntil: 0
+          id: myId, name: myName, color: myColor, x: pos.x, y: pos.y, vx: 0, vy: 0, slideVx: 0, slideVy: 0,
+          dir: 'up', hp: 100, maxHp: 100, alive: true, respawnAt: 0, shieldUntil: now + 3000,
+          weapon: 'NORMAL', weaponUntil: 0, speedUntil: 0, freezeUntil: 0, ghostUntil: 0,
+          dashUntil: 0, lastDash: 0, lastMine: 0, portalCd: 0, lastShot: 0, recoil: 0, kills: 0, streak: 0
         };
       }
 
       function respawnTank(tank) {
-        const pos = pickSpawnPos(Math.floor(Math.random() * SPAWNS.length));
+        const pos = pickSpawnPos(!!tank.isBot, Math.floor(Math.random() * 6));
         const now = Date.now();
-        tank.x = pos.x;
-        tank.y = pos.y;
-        tank.vx = 0; tank.vy = 0;
-        tank.slideVx = 0; tank.slideVy = 0;
-        tank.hp = tank.maxHp || 100;
-        tank.alive = true;
-        tank.streak = 0;
-        tank.shieldUntil = now + 3000;
-        tank.weapon = 'NORMAL';
-        tank.weaponUntil = 0;
-        tank.speedUntil = 0;
-        tank.freezeUntil = 0;
-        tank.ghostUntil = 0;
+        tank.x = pos.x; tank.y = pos.y; tank.vx = 0; tank.vy = 0; tank.slideVx = 0; tank.slideVy = 0;
+        tank.hp = tank.maxHp || 100; tank.alive = true; tank.streak = 0;
+        tank.shieldUntil = now + 2800; tank.weapon = 'NORMAL'; tank.weaponUntil = 0;
+        tank.freezeUntil = 0; tank.ghostUntil = 0;
       }
 
-      // ================== 3. 碰撞检测（支持幽灵穿墙 + 冰面滑行） ==================
+      // ================== 3. 碰撞检测与移动 ==================
       function isTileBlockingTank(c, r, ghost = false) {
         if (c < 0 || c >= COLS || r < 0 || r >= ROWS) return true;
-        if (ghost) return false; // 幽灵相位可无视一切墙体与河流
+        if (ghost && grid[r][c] !== 8) return false;
         const t = grid[r][c];
-        return t === 1 || t === 2 || t === 4 || t === 5;
+        return t === 1 || t === 2 || t === 4 || t === 5 || t === 8;
       }
 
       function rectOverlap(ax, ay, aw, ah, bx, by, bw, bh) {
@@ -1289,241 +1053,224 @@
 
       function collidesTank(x, y, selfId, ghost = false) {
         if (x < 0 || y < 0 || x + TANK_SIZE > W || y + TANK_SIZE > H) return true;
-        const c0 = Math.floor(x / TILE);
-        const c1 = Math.floor((x + TANK_SIZE - 0.01) / TILE);
-        const r0 = Math.floor(y / TILE);
-        const r1 = Math.floor((y + TANK_SIZE - 0.01) / TILE);
-
+        const c0 = Math.floor(x / TILE), c1 = Math.floor((x + TANK_SIZE - 0.01) / TILE);
+        const r0 = Math.floor(y / TILE), r1 = Math.floor((y + TANK_SIZE - 0.01) / TILE);
         for (let r = r0; r <= r1; r++) {
-          for (let c = c0; c <= c1; c++) {
-            if (isTileBlockingTank(c, r, ghost)) return true;
-          }
+          for (let c = c0; c <= c1; c++) { if (isTileBlockingTank(c, r, ghost)) return true; }
         }
-
         if (!ghost) {
           for (const t of getAllActiveTanks()) {
-            if (t.id !== selfId && t.alive && rectOverlap(x, y, TANK_SIZE, TANK_SIZE, t.x, t.y, TANK_SIZE, TANK_SIZE)) {
-              return true;
-            }
+            if (t.id !== selfId && t.alive && rectOverlap(x, y, TANK_SIZE, TANK_SIZE, t.x, t.y, TANK_SIZE, TANK_SIZE)) return true;
           }
         }
         return false;
-      }
-
-      function smashBricksInFront(nx, ny) {
-        const c0 = Math.max(0, Math.floor(nx / TILE));
-        const c1 = Math.min(COLS - 1, Math.floor((nx + TANK_SIZE - 0.01) / TILE));
-        const r0 = Math.max(0, Math.floor(ny / TILE));
-        const r1 = Math.min(ROWS - 1, Math.floor((ny + TANK_SIZE - 0.01) / TILE));
-        for (let r = r0; r <= r1; r++) {
-          for (let c = c0; c <= c1; c++) {
-            if (grid[r][c] === 1) {
-              const key = `${c},${r}`;
-              grid[r][c] = 0;
-              delete brickHp[key];
-              destroyedTiles[key] = 0;
-              spawnParticles(c * TILE + 20, r * TILE + 20, '#ff9d00', 10, 110);
-              playSfx('brick');
-              broadcastEvent('tile_hit', { col: c, row: r, newHp: 0 });
-            }
-          }
-        }
       }
 
       function moveTankWithSlide(tank, dir, dist, canSmash = false, ghost = false) {
         tank.dir = dir;
         let dx = 0, dy = 0;
-        if (dir === 'up') dy = -dist;
-        else if (dir === 'down') dy = dist;
-        else if (dir === 'left') dx = -dist;
-        else if (dir === 'right') dx = dist;
+        if (dir === 'up') dy = -dist; else if (dir === 'down') dy = dist;
+        else if (dir === 'left') dx = -dist; else if (dir === 'right') dx = dist;
 
-        if (canSmash && !ghost) smashBricksInFront(tank.x + dx, tank.y + dy);
-
-        if (!collidesTank(tank.x + dx, tank.y + dy, tank.id, ghost)) {
-          tank.x += dx;
-          tank.y += dy;
-          return true;
-        }
-
+        if (!collidesTank(tank.x + dx, tank.y + dy, tank.id, ghost)) { tank.x += dx; tank.y += dy; return true; }
         const nudge = Math.min(dist, 4.5);
         if (dir === 'up' || dir === 'down') {
-          for (let offset = 2; offset <= 10; offset += 2) {
-            if (!collidesTank(tank.x - offset, tank.y + dy, tank.id, ghost)) { tank.x -= nudge; return true; }
-            if (!collidesTank(tank.x + offset, tank.y + dy, tank.id, ghost)) { tank.x += nudge; return true; }
+          for (let o = 2; o <= 10; o += 2) {
+            if (!collidesTank(tank.x - o, tank.y + dy, tank.id, ghost)) { tank.x -= nudge; return true; }
+            if (!collidesTank(tank.x + o, tank.y + dy, tank.id, ghost)) { tank.x += nudge; return true; }
           }
         } else {
-          for (let offset = 2; offset <= 10; offset += 2) {
-            if (!collidesTank(tank.x + dx, tank.y - offset, tank.id, ghost)) { tank.y -= nudge; return true; }
-            if (!collidesTank(tank.x + dx, tank.y + offset, tank.id, ghost)) { tank.y += nudge; return true; }
+          for (let o = 2; o <= 10; o += 2) {
+            if (!collidesTank(tank.x + dx, tank.y - o, tank.id, ghost)) { tank.y -= nudge; return true; }
+            if (!collidesTank(tank.x + dx, tank.y + o, tank.id, ghost)) { tank.y += nudge; return true; }
           }
         }
         return false;
       }
 
-      // ================== 4. 爆炸、核爆空袭、追踪导弹与武器库 ==================
+      // ================== 4. 守护首领加固 + 半屏超级核爆 + 战斗结算 ==================
       function spawnParticles(x, y, color, count = 12, speed = 130) {
         for (let i = 0; i < count; i++) {
-          const ang = Math.random() * Math.PI * 2;
-          const spd = 25 + Math.random() * speed;
-          particles.push({
-            x, y,
-            vx: Math.cos(ang) * spd,
-            vy: Math.sin(ang) * spd,
-            life: 0.25 + Math.random() * 0.35,
-            maxLife: 0.6,
-            size: 2 + Math.random() * 3.5,
-            color
-          });
+          const ang = Math.random() * Math.PI * 2, spd = 25 + Math.random() * speed;
+          particles.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 0.25 + Math.random() * 0.4, maxLife: 0.65, size: 2 + Math.random() * 3.5, color });
+        }
+      }
+
+      // 一键加固首领房子（恢复围墙并升级为强化钢墙 18 秒 + 首领回血）
+      function triggerFortifyBase(fromRemote = false, actorName = myName) {
+        const now = Date.now();
+        if (!fromRemote) {
+          if (now - lastFortTime < FORT_CD) {
+            showToast(`加固冷却中 (${Math.ceil((FORT_CD - (now - lastFortTime)) / 1000)}s)`);
+            return;
+          }
+          lastFortTime = now;
+          broadcastEvent('fortify_hq', { actorName: myName });
+        }
+        hqFortifyUntil = now + 18000;
+        hqHp = Math.min(HQ_MAX_HP, hqHp + 60);
+        buildHqFortress(true);
+        playSfx('fortify');
+        showBanner(`🛡️ ${actorName} 加固了首领堡垒 (强化钢墙 18s)`);
+        addFloatingText(400, 520, '堡垒已加固 +60HP', '#00ff9d');
+      }
+
+      // 一键释放「半屏超级核爆」按钮（超大半径 400px，覆盖半个屏幕！）
+      function triggerHalfScreenNuke() {
+        if (!me || !me.alive) return;
+        const now = Date.now();
+        if (now - lastNukeTime < NUKE_CD) {
+          showToast(`核弹充能中 (${Math.ceil((NUKE_CD - (now - lastNukeTime)) / 1000)}s)`);
+          return;
+        }
+        lastNukeTime = now;
+
+        // 锁定战场前方中央区域，半径 400px（半屏超大杀伤范围）
+        let tx = me.x + 15, ty = me.y + 15;
+        if (me.dir === 'up') ty = Math.max(150, ty - 220);
+        else if (me.dir === 'down') ty = Math.min(450, ty + 180);
+        else if (me.dir === 'left') tx = Math.max(180, tx - 240);
+        else if (me.dir === 'right') tx = Math.min(620, tx + 240);
+
+        const nukeData = { ownerId: me.id, ownerName: me.name, x: tx, y: ty, radius: 400, timer: 1.2, maxTimer: 1.2 };
+        nukes.push(nukeData);
+        playSfx('siren');
+        showBanner(`☢️ ${me.name} 发射了半屏超级核弹！`);
+        broadcastEvent('mega_nuke', nukeData);
+      }
+
+      function detonateMegaNuke(n) {
+        spawnExplosion(n.x, n.y, '#ff2a55', n.radius, true);
+
+        // 气化半屏范围内所有普通砖墙与红油桶（保护首领围墙与首领本体）
+        const hqWallSet = new Set(HQ_WALLS.map(([c, r]) => `${c},${r}`));
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const key = `${c},${r}`;
+            if (hqWallSet.has(key)) continue;
+            if (grid[r][c] === 1 || grid[r][c] === 5) {
+              if (Math.hypot(c * TILE + 20 - n.x, r * TILE + 20 - n.y) <= n.radius) {
+                grid[r][c] = 0; delete brickHp[key]; destroyedTiles[key] = 0;
+              }
+            }
+          }
+        }
+
+        // 秒杀半屏范围内所有本机托管的 AI 或敌对坦克（不伤发射者本人）
+        for (const t of [me, ...myBots.values()].filter(Boolean)) {
+          if (t.alive && t.id !== n.ownerId && Math.hypot((t.x + 15) - n.x, (t.y + 15) - n.y) <= n.radius) {
+            applyDamageToLocalEntity(t, 180, n.ownerId, n.ownerName, false, '用半屏核爆蒸发了');
+          }
+        }
+      }
+
+      function damageHq(dmg, attackerName, fromRemote = false) {
+        if (hqHp <= 0) return;
+        hqHp = Math.max(0, hqHp - dmg);
+        addFloatingText(400, 530, `首领 -${dmg}`, '#ff2a55');
+        spawnParticles(400, 540, '#ff2a55', 14, 120);
+        if (!fromRemote) broadcastEvent('hq_hit', { newHp: hqHp, attackerName });
+
+        if (hqHp <= 0) {
+          spawnExplosion(400, 540, '#ff2a55', 130, true);
+          showBanner(`💥 首领指挥部被 ${attackerName} 摧毁！4秒后重建防线`);
+          hqFallenUntil = Date.now() + 4000;
         }
       }
 
       function applyDamageToLocalEntity(target, dmg, attackerId, attackerName, freeze = false, sourceDesc = '') {
         if (!target || !target.alive) return;
         const now = Date.now();
-        if (target.shieldUntil > now) {
-          addFloatingText(target.x + 15, target.y - 8, 'SHIELD', '#00f3ff');
-          spawnParticles(target.x + 15, target.y + 15, '#00f3ff', 8, 90);
-          return;
-        }
+        if (target.shieldUntil > now) { addFloatingText(target.x + 15, target.y - 8, 'SHIELD', '#00f3ff'); return; }
 
         target.hp = Math.max(0, target.hp - dmg);
-        if (freeze) {
-          target.freezeUntil = now + 2200;
-          addFloatingText(target.x + 15, target.y - 18, 'FROZEN! ❄️', '#7df9ff');
-          playSfx('ice');
-        }
+        if (freeze) { target.freezeUntil = now + 2200; addFloatingText(target.x + 15, target.y - 18, 'FROZEN! ❄️', '#7df9ff'); }
         addFloatingText(target.x + 15, target.y - 6, `-${dmg}`, '#ff2a55');
 
         const killed = target.hp <= 0;
         if (killed) {
-          target.alive = false;
-          target.streak = 0;
-          target.respawnAt = now + (target.isBot ? 2800 : 2400);
-          spawnKillExplosion(target.x + 15, target.y + 15, target.color, false);
-
-          if (me && attackerId === me.id) {
-            me.kills++; me.streak++;
-            handleKillStreakAnnounce(me.name, me.streak);
-          } else if (myBots.has(attackerId)) {
-            const ab = myBots.get(attackerId);
-            ab.kills++; ab.streak++;
-            handleKillStreakAnnounce(ab.name, ab.streak);
-          }
-
-          const msg = sourceDesc ? `${attackerName} ${sourceDesc} ${target.name}` : `${attackerName} 击毁了 ${target.name}`;
-          addKillFeed(msg);
+          target.alive = false; target.streak = 0;
+          target.respawnAt = now + (target.isBot ? 3000 : 2400);
+          spawnExplosion(target.x + 15, target.y + 15, target.color);
+          if (me && attackerId === me.id) { me.kills++; me.streak++; }
+          addKillFeed(sourceDesc ? `${attackerName} ${sourceDesc} ${target.name}` : `${attackerName} 击毁了 ${target.name}`);
         } else {
           playSfx('brick');
-          spawnParticles(target.x + 15, target.y + 15, target.color, 10, 100);
         }
 
-        broadcastEvent('tank_hit', {
-          targetId: target.id, targetName: target.name, targetColor: target.color,
-          attackerId, attackerName, newHp: target.hp, killed, freeze, sourceDesc
-        });
-
+        broadcastEvent('tank_hit', { targetId: target.id, targetName: target.name, targetColor: target.color, attackerId, attackerName, newHp: target.hp, killed, sourceDesc });
         if (target.id === myId) broadcastMyState();
         else if (myBots.has(target.id)) broadcastMyBots();
       }
 
       function triggerBarrelExplosion(col, row, attackerId, attackerName, broadcast = true) {
         const key = `${col},${row}`;
-        if (grid[row]) grid[row][col] = 0;
-        delete brickHp[key];
-        destroyedTiles[key] = 0;
-
-        const cx = col * TILE + TILE / 2;
-        const cy = row * TILE + TILE / 2;
-        spawnKillExplosion(cx, cy, '#ff4500', false);
+        if (grid[row]) grid[row][col] = 0; delete brickHp[key]; destroyedTiles[key] = 0;
+        const cx = col * TILE + 20, cy = row * TILE + 20;
+        spawnExplosion(cx, cy, '#ff4500');
         if (broadcast) broadcastEvent('barrel_boom', { col, row, attackerId, attackerName });
 
-        for (let r = Math.max(0, row - 1); r <= Math.min(ROWS - 1, row + 1); r++) {
-          for (let c = Math.max(0, col - 1); c <= Math.min(COLS - 1, col + 1); c++) {
-            if (grid[r][c] === 1) {
-              const k = `${c},${r}`;
-              grid[r][c] = 0; delete brickHp[k]; destroyedTiles[k] = 0;
-              if (broadcast) broadcastEvent('tile_hit', { col: c, row: r, newHp: 0 });
-            } else if (grid[r][c] === 5 && broadcast) {
-              setTimeout(() => triggerBarrelExplosion(c, r, attackerId, attackerName, true), 110);
-            }
-          }
-        }
-
-        if (me && me.alive && Math.hypot((me.x + 15) - cx, (me.y + 15) - cy) <= 78) {
-          applyDamageToLocalEntity(me, 55, attackerId, attackerName, false, '引爆油桶炸飞了');
-        }
-        for (const bot of myBots.values()) {
-          if (bot.alive && Math.hypot((bot.x + 15) - cx, (bot.y + 15) - cy) <= 78) {
-            applyDamageToLocalEntity(bot, 55, attackerId, attackerName, false, '引爆油桶炸飞了');
+        for (const t of [me, ...myBots.values()].filter(Boolean)) {
+          if (t.alive && Math.hypot((t.x + 15) - cx, (t.y + 15) - cy) <= 78) {
+            applyDamageToLocalEntity(t, 55, attackerId, attackerName, false, '引爆油桶炸飞了');
           }
         }
       }
 
-      function triggerAirstrikeDetonation(strike) {
-        spawnKillExplosion(strike.x, strike.y, '#ff2a55', true);
-        // 摧毁轰炸圈内所有砖墙与油桶
-        const c0 = Math.max(0, Math.floor((strike.x - strike.radius) / TILE));
-        const c1 = Math.min(COLS - 1, Math.floor((strike.x + strike.radius) / TILE));
-        const r0 = Math.max(0, Math.floor((strike.y - strike.radius) / TILE));
-        const r1 = Math.min(ROWS - 1, Math.floor((strike.y + strike.radius) / TILE));
-        for (let r = r0; r <= r1; r++) {
-          for (let c = c0; c <= c1; c++) {
-            const tx = c * TILE + 20, ty = r * TILE + 20;
-            if (Math.hypot(tx - strike.x, ty - strike.y) <= strike.radius) {
-              if (grid[r][c] === 1 || grid[r][c] === 5) {
-                const k = `${c},${r}`;
-                grid[r][c] = 0; delete brickHp[k]; destroyedTiles[k] = 0;
-              }
-            }
+      function fireFromTank(tank, isBot = false) {
+        const now = Date.now();
+        if (tank.freezeUntil > now) return;
+        const weapon = tank.weaponUntil > now ? tank.weapon : 'NORMAL';
+        const cdMap = { NORMAL: 350, RPD: 150, SPR: 500, LSR: 580, HOM: 520, RIC: 380, ICE: 420 };
+        if (now - tank.lastShot < (cdMap[weapon] || 350)) return;
+        tank.lastShot = now; tank.recoil = 5;
+
+        const cx = tank.x + 15, cy = tank.y + 15;
+        const dirAngles = { up: -Math.PI / 2, right: 0, down: Math.PI / 2, left: Math.PI };
+        const baseAng = dirAngles[tank.dir] || 0;
+        const sx = cx + Math.cos(baseAng) * 20, sy = cy + Math.sin(baseAng) * 20;
+
+        if (weapon === 'LSR') {
+          let ex = cx, ey = cy;
+          const dx = Math.cos(baseAng), dy = Math.sin(baseAng);
+          for (let d = 18; d < 900; d += 10) {
+            const px = cx + dx * d, py = cy + dy * d;
+            if (px < 0 || px > W || py < 0 || py > H) break;
+            const c = Math.floor(px / TILE), r = Math.floor(py / TILE);
+            const tile = grid[r] ? grid[r][c] : 2;
+            ex = px; ey = py;
+            if (tile === 2 || tile === 8) break;
+            if (tile === 1) { grid[r][c] = 0; delete brickHp[`${c},${r}`]; destroyedTiles[`${c},${r}`] = 0; }
           }
+          const beam = { ownerId: tank.id, ownerName: tank.name, x1: sx, y1: sy, x2: ex, y2: ey, life: 0.26, maxLife: 0.26 };
+          laserBeams.push(beam);
+          if (!isBot) playSfx('laser');
+          broadcastEvent('laser', beam);
+          checkLaserHitLocal(beam);
+          return;
         }
 
-        // 结算本机及本机托管 AI 伤害
-        const localOwned = [me, ...myBots.values()].filter(Boolean);
-        for (const t of localOwned) {
-          if (t.alive && t.id !== strike.ownerId && Math.hypot((t.x + 15) - strike.x, (t.y + 15) - strike.y) <= strike.radius) {
-            applyDamageToLocalEntity(t, 85, strike.ownerId, strike.ownerName, false, '召唤战术核爆清空了');
-          }
+        const list = [];
+        if (weapon === 'SPR') {
+          for (const d of [-0.3, -0.15, 0, 0.15, 0.3]) list.push({ ownerId: tank.id, ownerName: tank.name, isBot, x: sx, y: sy, vx: Math.cos(baseAng + d) * 410, vy: Math.sin(baseAng + d) * 410, dmg: 22, bounces: 0, freeze: false, homing: false, color: '#ff00ea' });
+        } else if (weapon === 'HOM') {
+          list.push({ ownerId: tank.id, ownerName: tank.name, isBot, x: sx, y: sy, vx: Math.cos(baseAng) * 320, vy: Math.sin(baseAng) * 320, dmg: 45, bounces: 0, freeze: false, homing: true, color: '#ff6a00' });
+        } else if (weapon === 'RIC') {
+          list.push({ ownerId: tank.id, ownerName: tank.name, isBot, x: sx, y: sy, vx: Math.cos(baseAng) * 450, vy: Math.sin(baseAng) * 450, dmg: 38, bounces: 3, freeze: false, homing: false, color: '#00ff9d' });
+        } else if (weapon === 'ICE') {
+          list.push({ ownerId: tank.id, ownerName: tank.name, isBot, x: sx, y: sy, vx: Math.cos(baseAng) * 420, vy: Math.sin(baseAng) * 420, dmg: 24, bounces: 0, freeze: true, homing: false, color: '#7df9ff' });
+        } else if (weapon === 'RPD') {
+          list.push({ ownerId: tank.id, ownerName: tank.name, isBot, x: sx, y: sy, vx: Math.cos(baseAng) * 470, vy: Math.sin(baseAng) * 470, dmg: 22, bounces: 0, freeze: false, homing: false, color: '#fcee0a' });
+        } else {
+          list.push({ ownerId: tank.id, ownerName: tank.name, isBot, x: sx, y: sy, vx: Math.cos(baseAng) * 400, vy: Math.sin(baseAng) * 400, dmg: 35, bounces: 0, freeze: false, homing: false, color: tank.color });
         }
+        spawnBulletsFromList(list);
+        if (!isBot) playSfx('shoot');
+        broadcastEvent('fire', { bullets: list });
       }
 
-      function fireLaserBeam(tank, isBot = false) {
-        const cx = tank.x + TANK_SIZE / 2;
-        const cy = tank.y + TANK_SIZE / 2;
-        let dx = 0, dy = 0;
-        if (tank.dir === 'up') dy = -1;
-        else if (tank.dir === 'down') dy = 1;
-        else if (tank.dir === 'left') dx = -1;
-        else if (tank.dir === 'right') dx = 1;
-
-        let ex = cx, ey = cy;
-        for (let d = 18; d < 900; d += 10) {
-          const px = cx + dx * d, py = cy + dy * d;
-          if (px < 0 || px > W || py < 0 || py > H) break;
-          const c = Math.floor(px / TILE), r = Math.floor(py / TILE);
-          const tile = grid[r] ? grid[r][c] : 2;
-          ex = px; ey = py;
-          if (tile === 2) break;
-          if (tile === 1) {
-            const key = `${c},${r}`;
-            grid[r][c] = 0; delete brickHp[key]; destroyedTiles[key] = 0;
-            spawnParticles(c * TILE + 20, r * TILE + 20, '#00f3ff', 8, 100);
-            broadcastEvent('tile_hit', { col: c, row: r, newHp: 0 });
-          } else if (tile === 5) {
-            triggerBarrelExplosion(c, r, tank.id, tank.name, true);
-          }
-        }
-
-        const beamData = {
-          ownerId: tank.id, ownerName: tank.name,
-          x1: cx + dx * 16, y1: cy + dy * 16, x2: ex, y2: ey,
-          color: '#00f3ff', life: 0.28, maxLife: 0.28
-        };
-        laserBeams.push(beamData);
-        if (!isBot) playSfx('laser');
-        broadcastEvent('laser', beamData);
-        checkLaserHitLocal(beamData);
+      function spawnBulletsFromList(list) {
+        for (const b of list) bullets.push({ ...b, life: b.homing ? 3.2 : 4.0 });
       }
 
       function checkLaserHitLocal(beam) {
@@ -1536,432 +1283,200 @@
         }
       }
 
-      function spawnBulletsFromList(list) {
-        for (const b of list) {
-          bullets.push({
-            ownerId: b.ownerId,
-            ownerName: b.ownerName || 'TANK',
-            x: b.x, y: b.y,
-            vx: b.vx, vy: b.vy,
-            dmg: b.dmg || 35,
-            bounces: b.bounces || 0,
-            freeze: !!b.freeze,
-            homing: !!b.homing,
-            life: b.homing ? 3.2 : 4.0,
-            color: b.color || '#00f3ff'
-          });
-        }
-      }
-
-      function fireFromTank(tank, isBot = false) {
-        const now = Date.now();
-        if (tank.freezeUntil > now) return; // 冰冻时无法开火
-        const weapon = tank.weaponUntil > now ? tank.weapon : 'NORMAL';
-        const cdMap = { NORMAL: 360, RPD: 155, SPR: 520, LSR: 600, HOM: 540, NUKE: 900, RIC: 380, ICE: 420 };
-        if (now - tank.lastShot < (cdMap[weapon] || 360)) return;
-        tank.lastShot = now;
-        tank.recoil = 5;
-
-        if (weapon === 'LSR') {
-          fireLaserBeam(tank, isBot);
-          return;
-        }
-
-        if (weapon === 'NUKE') {
-          const cx = tank.x + TANK_SIZE / 2, cy = tank.y + TANK_SIZE / 2;
-          const offset = 165;
-          let tx = cx, ty = cy;
-          if (tank.dir === 'up') ty -= offset;
-          else if (tank.dir === 'down') ty += offset;
-          else if (tank.dir === 'left') tx -= offset;
-          else if (tank.dir === 'right') tx += offset;
-          tx = Math.max(60, Math.min(W - 60, tx));
-          ty = Math.max(60, Math.min(H - 60, ty));
-
-          const strike = { ownerId: tank.id, ownerName: tank.name, x: tx, y: ty, radius: 108, timer: 1.15, maxTimer: 1.15 };
-          airstrikes.push(strike);
-          if (!isBot) playSfx('siren');
-          broadcastEvent('airstrike', strike);
-          // 核弹使用一次后切回普通弹防止刷屏，或允许连发一次
-          tank.weaponUntil = Math.min(tank.weaponUntil, now + 2200);
-          return;
-        }
-
-        const cx = tank.x + TANK_SIZE / 2, cy = tank.y + TANK_SIZE / 2;
-        const dirAngles = { up: -Math.PI / 2, right: 0, down: Math.PI / 2, left: Math.PI };
-        const baseAng = dirAngles[tank.dir] || 0;
-        const sx = cx + Math.cos(baseAng) * 20;
-        const sy = cy + Math.sin(baseAng) * 20;
-
-        // 枪口火光粒子
-        spawnParticles(sx, sy, '#fcee0a', 4, 65);
-
-        const packetList = [];
-        if (weapon === 'SPR') {
-          for (const delta of [-0.3, -0.15, 0, 0.15, 0.3]) {
-            const ang = baseAng + delta;
-            packetList.push({ ownerId: tank.id, ownerName: tank.name, x: sx, y: sy, vx: Math.cos(ang) * 410, vy: Math.sin(ang) * 410, dmg: 20, bounces: 0, freeze: false, homing: false, color: '#ff00ea' });
-          }
-        } else if (weapon === 'HOM') {
-          packetList.push({ ownerId: tank.id, ownerName: tank.name, x: sx, y: sy, vx: Math.cos(baseAng) * 320, vy: Math.sin(baseAng) * 320, dmg: 42, bounces: 0, freeze: false, homing: true, color: '#ff6a00' });
-        } else if (weapon === 'RIC') {
-          packetList.push({ ownerId: tank.id, ownerName: tank.name, x: sx, y: sy, vx: Math.cos(baseAng) * 460, vy: Math.sin(baseAng) * 460, dmg: 38, bounces: 3, freeze: false, homing: false, color: '#00ff9d' });
-        } else if (weapon === 'ICE') {
-          packetList.push({ ownerId: tank.id, ownerName: tank.name, x: sx, y: sy, vx: Math.cos(baseAng) * 420, vy: Math.sin(baseAng) * 420, dmg: 22, bounces: 0, freeze: true, homing: false, color: '#7df9ff' });
-        } else if (weapon === 'RPD') {
-          const jitter = (Math.random() - 0.5) * 0.08;
-          packetList.push({ ownerId: tank.id, ownerName: tank.name, x: sx, y: sy, vx: Math.cos(baseAng + jitter) * 470, vy: Math.sin(baseAng + jitter) * 470, dmg: 20, bounces: 0, freeze: false, homing: false, color: '#fcee0a' });
-        } else {
-          packetList.push({ ownerId: tank.id, ownerName: tank.name, x: sx, y: sy, vx: Math.cos(baseAng) * 400, vy: Math.sin(baseAng) * 400, dmg: 35, bounces: 0, freeze: false, homing: false, color: tank.color });
-        }
-
-        spawnBulletsFromList(packetList);
-        if (!isBot) playSfx(weapon === 'HOM' ? 'missile' : 'shoot');
-        broadcastEvent('fire', { bullets: packetList });
-      }
-
       function dropMine() {
         if (!me || !me.alive) return;
         const now = Date.now();
-        if (now - me.lastMine < 5000) {
-          showToast(`地雷充能中 (${((5000 - (now - me.lastMine)) / 1000).toFixed(1)}s)`);
-          return;
-        }
-        if (mines.filter((m) => m.ownerId === me.id).length >= 2) {
-          showToast('场上最多同时埋设 2 枚感应地雷');
-          return;
-        }
+        if (now - me.lastMine < 5000) { showToast('地雷充能中'); return; }
         me.lastMine = now;
         const mine = { id: `M_${myId}_${now}`, ownerId: me.id, ownerName: me.name, x: me.x + 15, y: me.y + 15, createdAt: now };
-        mines.push(mine);
-        playSfx('powerup');
-        addFloatingText(mine.x, mine.y - 10, 'MINE SET', '#fcee0a');
-        broadcastEvent('place_mine', mine);
+        mines.push(mine); playSfx('powerup'); broadcastEvent('place_mine', mine);
       }
 
-      // ================== 5. Supabase 实时联机同步 ==================
+      // ================== 5. Supabase 实时联机 ==================
       function broadcastEvent(event, payload) {
-        if (!channel) return;
-        channel.send({ type: 'broadcast', event, payload }).catch(() => {});
+        if (channel) channel.send({ type: 'broadcast', event, payload }).catch(() => {});
       }
-
       function broadcastMyState() {
         if (!me) return;
-        const now = Date.now();
         broadcastEvent('state', {
           id: me.id, name: me.name, color: me.color,
-          x: Math.round(me.x * 10) / 10, y: Math.round(me.y * 10) / 10,
-          vx: Math.round(me.vx), vy: Math.round(me.vy),
+          x: Math.round(me.x * 10) / 10, y: Math.round(me.y * 10) / 10, vx: Math.round(me.vx), vy: Math.round(me.vy),
           dir: me.dir, hp: me.hp, maxHp: me.maxHp, alive: me.alive,
-          shieldUntil: me.shieldUntil, freezeUntil: me.freezeUntil, ghostUntil: me.ghostUntil,
-          kills: me.kills, streak: me.streak,
-          emoji: me.emojiUntil > now ? me.emoji : ''
+          shieldUntil: me.shieldUntil, freezeUntil: me.freezeUntil, ghostUntil: me.ghostUntil, kills: me.kills
         });
       }
-
       function broadcastMyBots() {
-        const list = Array.from(myBots.values()).map((b) => ({
+        const bots = Array.from(myBots.values()).map((b) => ({
           id: b.id, ownerId: b.ownerId, name: b.name, color: b.color,
-          x: Math.round(b.x * 10) / 10, y: Math.round(b.y * 10) / 10,
-          dir: b.dir, hp: b.hp, maxHp: b.maxHp, alive: b.alive,
-          shieldUntil: b.shieldUntil, freezeUntil: b.freezeUntil,
-          kills: b.kills, streak: b.streak, isBot: true
+          x: Math.round(b.x * 10) / 10, y: Math.round(b.y * 10) / 10, dir: b.dir, hp: b.hp, maxHp: b.maxHp, alive: b.alive, kills: b.kills, isBot: true
         }));
-        broadcastEvent('bots_sync', { ownerId: myId, bots: list });
+        broadcastEvent('bots_sync', { ownerId: myId, bots });
       }
-
-      function broadcastWorldSync(forceAll = false) {
-        if (!isHost && !forceAll) return;
-        broadcastEvent('world_sync', { mapSeed, biomeIdx, destroyedTiles, powerups });
-      }
-
-      function updatePresenceStatus() {
-        if (!channel) return;
-        const state = channel.presenceState();
-        const members = [];
-        for (const list of Object.values(state)) {
-          if (list && list[0]) members.push(list[0]);
-        }
-        members.sort((a, b) => (a.joinedAt - b.joinedAt) || a.id.localeCompare(b.id));
-        $('player-count').textContent = `玩家: ${Math.max(1, members.length)}`;
-
-        const wasHost = isHost;
-        isHost = members.length === 0 || members[0].id === myId;
-        if (!wasHost && isHost) broadcastWorldSync();
-
-        const activeIds = new Set(members.map((m) => m.id));
-        for (const rid of remotes.keys()) { if (!activeIds.has(rid)) remotes.delete(rid); }
-        for (const [bid, rb] of remoteBots.entries()) { if (!activeIds.has(rb.ownerId)) remoteBots.delete(bid); }
-        updateBotCountBadge();
-      }
-
-      function updateBotCountBadge() {
-        $('bot-count-label').textContent = `AI: ${myBots.size + remoteBots.size}/${MAX_ROOM_BOTS}`;
+      function broadcastWorldSync(force = false) {
+        if (!isHost && !force) return;
+        broadcastEvent('world_sync', { mapSeed, biomeIdx, destroyedTiles, powerups, hqHp, hqFortifyUntil });
       }
 
       async function connectRoom(targetRoom) {
         roomId = sanitizeRoom(targetRoom);
         $('room-input').value = roomId;
-
-        remotes.clear(); myBots.clear(); remoteBots.clear();
-        bullets.length = 0; mines.length = 0; powerups.length = 0; airstrikes.length = 0;
-        updateBotCountBadge();
-
-        if (!sb) { $('net-text').textContent = 'OFFLINE'; return; }
-
-        $('net-dot').classList.remove('live');
-        $('net-text').textContent = 'SYNCING';
-
+        remotes.clear(); myBots.clear(); remoteBots.clear(); bullets.length = 0; mines.length = 0; powerups.length = 0; nukes.length = 0;
+        if (!sb) return;
         if (channel) { await sb.removeChannel(channel); channel = null; }
 
-        channel = sb.channel(`tank-realm-${roomId}`, {
-          config: { broadcast: { self: false, ack: false }, presence: { key: myId } }
-        });
-
+        channel = sb.channel(`panzer-v4-${roomId}`, { config: { broadcast: { self: false, ack: false }, presence: { key: myId } } });
         channel
-          .on('presence', { event: 'sync' }, () => updatePresenceStatus())
+          .on('presence', { event: 'sync' }, () => {
+            const st = channel.presenceState(), members = [];
+            for (const l of Object.values(st)) if (l && l[0]) members.push(l[0]);
+            members.sort((a, b) => (a.joinedAt - b.joinedAt) || a.id.localeCompare(b.id));
+            $('player-count').textContent = `玩家:${Math.max(1, members.length)}`;
+            isHost = members.length === 0 || members[0].id === myId;
+            const ids = new Set(members.map((m) => m.id));
+            for (const rid of remotes.keys()) if (!ids.has(rid)) remotes.delete(rid);
+            for (const [bid, rb] of remoteBots.entries()) if (!ids.has(rb.ownerId)) remoteBots.delete(bid);
+            updateBotCountBadge();
+          })
           .on('presence', { event: 'join' }, ({ key }) => {
-            if (key !== myId) {
-              broadcastMyState();
-              if (myBots.size > 0) broadcastMyBots();
-              if (isHost) setTimeout(() => broadcastWorldSync(), 120);
-            }
+            if (key !== myId) { broadcastMyState(); if (myBots.size) broadcastMyBots(); if (isHost) setTimeout(() => broadcastWorldSync(), 120); }
           })
           .on('broadcast', { event: 'state' }, ({ payload }) => {
             if (!payload || payload.id === myId) return;
-            const prev = remotes.get(payload.id);
-            remotes.set(payload.id, { ...payload, tx: payload.x, ty: payload.y, x: prev ? prev.x : payload.x, y: prev ? prev.y : payload.y });
+            const p = remotes.get(payload.id);
+            remotes.set(payload.id, { ...payload, tx: payload.x, ty: payload.y, x: p ? p.x : payload.x, y: p ? p.y : payload.y });
           })
           .on('broadcast', { event: 'bots_sync' }, ({ payload }) => {
             if (!payload || payload.ownerId === myId) return;
-            const incomingIds = new Set((payload.bots || []).map((b) => b.id));
-            for (const [bid, rb] of remoteBots.entries()) {
-              if (rb.ownerId === payload.ownerId && !incomingIds.has(bid)) remoteBots.delete(bid);
-            }
+            const inc = new Set((payload.bots || []).map((b) => b.id));
+            for (const [bid, rb] of remoteBots.entries()) if (rb.ownerId === payload.ownerId && !inc.has(bid)) remoteBots.delete(bid);
             for (const b of (payload.bots || [])) {
-              const prev = remoteBots.get(b.id);
-              remoteBots.set(b.id, { ...b, tx: b.x, ty: b.y, x: prev ? prev.x : b.x, y: prev ? prev.y : b.y });
+              const p = remoteBots.get(b.id);
+              remoteBots.set(b.id, { ...b, tx: b.x, ty: b.y, x: p ? p.x : b.x, y: p ? p.y : b.y });
             }
             updateBotCountBadge();
           })
-          .on('broadcast', { event: 'fire' }, ({ payload }) => {
-            if (payload && Array.isArray(payload.bullets)) spawnBulletsFromList(payload.bullets);
-          })
-          .on('broadcast', { event: 'laser' }, ({ payload }) => {
-            if (!payload) return;
-            laserBeams.push({ ...payload, life: 0.28, maxLife: 0.28 });
-            checkLaserHitLocal(payload);
-          })
-          .on('broadcast', { event: 'airstrike' }, ({ payload }) => {
-            if (!payload) return;
-            airstrikes.push({ ...payload });
-            playSfx('siren');
-          })
+          .on('broadcast', { event: 'fire' }, ({ payload }) => { if (payload && payload.bullets) spawnBulletsFromList(payload.bullets); })
+          .on('broadcast', { event: 'laser' }, ({ payload }) => { if (payload) { laserBeams.push({ ...payload, life: 0.26, maxLife: 0.26 }); checkLaserHitLocal(payload); } })
+          .on('broadcast', { event: 'mega_nuke' }, ({ payload }) => { if (payload) { nukes.push({ ...payload }); playSfx('siren'); showBanner(`☢️ ${payload.ownerName} 发射了半屏核弹！`); } })
+          .on('broadcast', { event: 'fortify_hq' }, ({ payload }) => { if (payload) triggerFortifyBase(true, payload.actorName); })
+          .on('broadcast', { event: 'hq_hit' }, ({ payload }) => { if (payload) { hqHp = payload.newHp; if (hqHp <= 0) { spawnExplosion(400, 540, '#ff2a55', 130, true); hqFallenUntil = Date.now() + 4000; } } })
           .on('broadcast', { event: 'place_mine' }, ({ payload }) => { if (payload) mines.push(payload); })
-          .on('broadcast', { event: 'mine_boom' }, ({ payload }) => {
-            if (!payload) return;
-            const idx = mines.findIndex((m) => m.id === payload.mineId);
-            if (idx !== -1) mines.splice(idx, 1);
-            spawnKillExplosion(payload.x, payload.y, '#fcee0a', false);
-          })
           .on('broadcast', { event: 'tile_hit' }, ({ payload }) => {
             if (!payload) return;
-            const { col, row, newHp } = payload;
-            const key = `${col},${row}`;
-            destroyedTiles[key] = newHp;
-            if (newHp <= 0) { if (grid[row]) grid[row][col] = 0; delete brickHp[key]; }
-            else brickHp[key] = newHp;
-            spawnParticles(col * TILE + 20, row * TILE + 20, '#ff9d00', 8, 90);
+            const key = `${payload.col},${payload.row}`; destroyedTiles[key] = payload.newHp;
+            if (payload.newHp <= 0) { if (grid[payload.row]) grid[payload.row][payload.col] = 0; delete brickHp[key]; } else brickHp[key] = payload.newHp;
           })
-          .on('broadcast', { event: 'barrel_boom' }, ({ payload }) => {
-            if (payload) triggerBarrelExplosion(payload.col, payload.row, payload.attackerId, payload.attackerName, false);
-          })
+          .on('broadcast', { event: 'barrel_boom' }, ({ payload }) => { if (payload) triggerBarrelExplosion(payload.col, payload.row, payload.attackerId, payload.attackerName, false); })
           .on('broadcast', { event: 'tank_hit' }, ({ payload }) => {
             if (!payload) return;
-            const { targetId, targetName, targetColor, attackerId, attackerName, newHp, killed, sourceDesc } = payload;
-            if (killed) {
-              if (me && attackerId === me.id) {
-                me.kills++; me.streak++;
-                handleKillStreakAnnounce(me.name, me.streak);
-                broadcastMyState();
-              } else if (myBots.has(attackerId)) {
-                const ab = myBots.get(attackerId);
-                ab.kills++; ab.streak++;
-                handleKillStreakAnnounce(ab.name, ab.streak);
-                broadcastMyBots();
-              }
-            }
-            const rt = remotes.get(targetId) || remoteBots.get(targetId);
-            if (rt) {
-              rt.hp = newHp;
-              if (killed) { rt.alive = false; spawnKillExplosion(rt.x + 15, rt.y + 15, targetColor || rt.color, false); }
-            }
-            if (killed) addKillFeed(sourceDesc ? `${attackerName} ${sourceDesc} ${targetName}` : `${attackerName} 击毁了 ${targetName}`);
+            if (payload.killed && me && payload.attackerId === me.id) { me.kills++; broadcastMyState(); }
+            const rt = remotes.get(payload.targetId) || remoteBots.get(payload.targetId);
+            if (rt) { rt.hp = payload.newHp; if (payload.killed) { rt.alive = false; spawnExplosion(rt.x + 15, rt.y + 15, payload.targetColor || rt.color); } }
+            if (payload.killed) addKillFeed(`${payload.attackerName} 击毁了 ${payload.targetName}`);
           })
           .on('broadcast', { event: 'world_sync' }, ({ payload }) => {
             if (!payload) return;
-            const nextBiome = typeof payload.biomeIdx === 'number' ? payload.biomeIdx : biomeIdx;
-            if (payload.mapSeed !== mapSeed || nextBiome !== biomeIdx) {
-              buildMap(payload.mapSeed, nextBiome, payload.destroyedTiles || {});
+            if (typeof payload.hqHp === 'number') hqHp = payload.hqHp;
+            if (typeof payload.hqFortifyUntil === 'number') hqFortifyUntil = payload.hqFortifyUntil;
+            if (payload.mapSeed !== mapSeed || payload.biomeIdx !== biomeIdx) {
+              buildMap(payload.mapSeed, payload.biomeIdx, payload.destroyedTiles || {});
               if (me && collidesTank(me.x, me.y, me.id, false)) respawnTank(me);
-              for (const b of myBots.values()) { if (collidesTank(b.x, b.y, b.id, false)) respawnTank(b); }
-            } else if (payload.destroyedTiles) {
-              for (const [key, hp] of Object.entries(payload.destroyedTiles)) {
-                const [c, r] = key.split(',').map(Number);
-                if (hp <= 0 && grid[r]) { grid[r][c] = 0; delete brickHp[key]; }
-              }
             }
-            if (Array.isArray(payload.powerups)) {
-              powerups.length = 0;
-              powerups.push(...payload.powerups);
-            }
+            if (Array.isArray(payload.powerups)) { powerups.length = 0; powerups.push(...payload.powerups); }
           })
           .on('broadcast', { event: 'powerup_pick' }, ({ payload }) => {
             if (!payload) return;
-            const idx = powerups.findIndex((p) => p.id === payload.powerupId);
-            if (idx !== -1) powerups.splice(idx, 1);
-          })
-          .on('broadcast', { event: 'ping' }, ({ payload }) => {
-            if (payload && payload.from !== myId) broadcastEvent('pong', { to: payload.from, ts: payload.ts });
-          })
-          .on('broadcast', { event: 'pong' }, ({ payload }) => {
-            if (payload && payload.to === myId) {
-              const ms = Math.max(1, Math.round((Date.now() - payload.ts) / 2));
-              $('ping-badge').textContent = `PING:${ms}ms`;
-            }
+            const i = powerups.findIndex((p) => p.id === payload.powerupId);
+            if (i !== -1) powerups.splice(i, 1);
           })
           .subscribe(async (status) => {
             if (status === 'SUBSCRIBED') {
               $('net-dot').classList.add('live');
-              $('net-text').textContent = 'LIVE';
               await channel.track({ id: myId, name: myName, color: myColor, joinedAt });
               broadcastMyState();
-              broadcastEvent('ping', { from: myId, ts: Date.now() });
             }
           });
       }
 
-      setInterval(() => {
-        if (channel && remotes.size > 0) broadcastEvent('ping', { from: myId, ts: Date.now() });
-        else if (channel) $('ping-badge').textContent = 'PING:12ms';
-      }, 3000);
-
-      // ================== 6. 全员可召唤：战术 AI 机器人 + 10种道具空投 ==================
+      // ================== 6. 进攻首领的 AI 机器人 + 道具刷新 ==================
       const BOT_CLASSES = [
-        { type: 'ASSAULT', label: '突击AI', color: '#ff3b6b', hp: 100, speed: 128 },
-        { type: 'HEAVY',   label: '重装AI', color: '#ff9d00', hp: 160, speed: 96 },
-        { type: 'SCOUT',   label: '疾风AI', color: '#b84dff', hp: 85,  speed: 170 }
+        { label: '攻城AI', color: '#ff3b6b', hp: 110, speed: 120 },
+        { label: '重装AI', color: '#ff9d00', hp: 165, speed: 92 },
+        { label: '疾风AI', color: '#b84dff', hp: 85, speed: 165 }
       ];
+
+      function updateBotCountBadge() { $('bot-count-label').textContent = `AI:${myBots.size + remoteBots.size}/${MAX_ROOM_BOTS}`; }
 
       function addAiBot() {
         initAudio();
-        const total = myBots.size + remoteBots.size;
-        if (total >= MAX_ROOM_BOTS) { showToast(`房间 AI 已达上限 (${MAX_ROOM_BOTS}台)`); return; }
+        if (myBots.size + remoteBots.size >= MAX_ROOM_BOTS) { showToast(`房间 AI 已达上限 (${MAX_ROOM_BOTS}台)`); return; }
         const cls = BOT_CLASSES[Math.floor(Math.random() * BOT_CLASSES.length)];
-        const serial = Math.floor(10 + Math.random() * 89);
         const botId = `BOT_${myId}_${Date.now().toString(36).slice(-4)}`;
-        const pos = pickSpawnPos(total + 2);
-
+        const pos = pickSpawnPos(true, myBots.size);
         myBots.set(botId, {
-          id: botId, ownerId: myId, name: `${cls.label}-${serial}`, color: cls.color,
-          speed: cls.speed, x: pos.x, y: pos.y, dir: 'down', hp: cls.hp, maxHp: cls.hp,
-          alive: true, respawnAt: 0, shieldUntil: Date.now() + 2000, freezeUntil: 0,
-          weapon: 'NORMAL', weaponUntil: 0, lastShot: 0, recoil: 0, kills: 0, streak: 0, isBot: true, aiTimer: 0
+          id: botId, ownerId: myId, name: `${cls.label}-${Math.floor(10 + Math.random() * 89)}`, color: cls.color,
+          speed: cls.speed, x: pos.x, y: pos.y, dir: 'down', hp: cls.hp, maxHp: cls.hp, alive: true, respawnAt: 0,
+          shieldUntil: Date.now() + 1800, freezeUntil: 0, weapon: 'NORMAL', weaponUntil: 0, lastShot: 0, recoil: 0, kills: 0, isBot: true, aiTimer: 0
         });
-        updateBotCountBadge();
-        broadcastMyBots();
-        playSfx('powerup');
-        showToast(`已投放 ${cls.label}-${serial}`);
+        updateBotCountBadge(); broadcastMyBots(); playSfx('powerup');
       }
 
-      function clearMyBots() {
-        if (myBots.size === 0) { showToast('你没有召唤 AI'); return; }
-        myBots.clear();
-        updateBotCountBadge();
-        broadcastMyBots();
-        showToast('已清空你的 AI 机器人');
-      }
-
-      function updateMyBotsAndPowerups(dt) {
+      function updateBotsAndWorld(dt) {
         const now = Date.now();
+        // 加固钢墙到期恢复普通砖墙
+        if (hqFortifyUntil > 0 && now > hqFortifyUntil) {
+          hqFortifyUntil = 0;
+          buildHqFortress(false);
+          showToast('首领强化钢墙已到期，恢复为普通砖墙');
+        }
+        // 首领阵亡后 4 秒自动重建防线
+        if (hqFallenUntil > 0 && now > hqFallenUntil) {
+          hqFallenUntil = 0; hqHp = HQ_MAX_HP;
+          buildHqFortress(false);
+          showBanner('🏛️ 首领指挥部已重建！继续防守！');
+        }
 
-        // 房主定时投放 10 种炫酷道具（最多场上 6 个，频率更高更好玩）
-        if (isHost && powerups.length < 6 && Math.random() < dt * 0.36) {
-          for (let tries = 0; tries < 18; tries++) {
-            const c = 1 + Math.floor(Math.random() * (COLS - 2));
-            const r = 1 + Math.floor(Math.random() * (ROWS - 2));
-            if (grid[r][c] === 0 || grid[r][c] === 6) {
-              const types = ['HP', 'SHD', 'HOM', 'NUKE', 'ICE', 'GHO', 'LSR', 'SPR', 'RIC', 'RPD'];
-              const type = types[Math.floor(Math.random() * types.length)];
-              powerups.push({
-                id: `PU_${now}_${Math.random().toString(36).slice(2, 5)}`,
-                type, x: c * TILE + 8, y: r * TILE + 8
-              });
-              broadcastWorldSync();
-              break;
+        if (isHost && powerups.length < 6 && Math.random() < dt * 0.35) {
+          for (let tries = 0; tries < 15; tries++) {
+            const c = 1 + Math.floor(Math.random() * (COLS - 2)), r = 1 + Math.floor(Math.random() * (ROWS - 4));
+            if (grid[r][c] === 0) {
+              const types = ['HP', 'SHD', 'HOM', 'ICE', 'GHO', 'LSR', 'SPR', 'RIC', 'RPD', 'FORT'];
+              powerups.push({ id: `PU_${now}_${Math.random().toString(36).slice(2, 5)}`, type: types[Math.floor(Math.random() * types.length)], x: c * TILE + 8, y: r * TILE + 8 });
+              broadcastWorldSync(); break;
             }
           }
         }
 
         const dirs = ['up', 'down', 'left', 'right'];
-        const allTanks = getAllActiveTanks();
-
         for (const bot of myBots.values()) {
-          if (!bot.alive) {
-            if (now >= bot.respawnAt) respawnTank(bot);
-            continue;
-          }
+          if (!bot.alive) { if (now >= bot.respawnAt) respawnTank(bot); continue; }
           if (bot.recoil > 0) bot.recoil = Math.max(0, bot.recoil - dt * 25);
-          if (bot.freezeUntil > now) continue; // 被冻住
+          if (bot.freezeUntil > now) continue;
 
           bot.aiTimer -= dt;
           const moved = moveTankWithSlide(bot, bot.dir, bot.speed * dt, false, false);
 
-          let nearest = null, minDist = Infinity;
-          for (const t of allTanks) {
-            if (t.alive && t.id !== bot.id && t.id !== bot.ownerId && t.ownerId !== bot.ownerId) {
-              const d = Math.hypot(t.x - bot.x, t.y - bot.y);
-              if (d < minDist) { minDist = d; nearest = t; }
-            }
-          }
-
+          // AI 优先向首领指挥部 (400, 540) 推进并开火
           if (!moved || bot.aiTimer <= 0) {
-            if (nearest && Math.random() < 0.68) {
-              const dx = nearest.x - bot.x, dy = nearest.y - bot.y;
+            if (Math.random() < 0.72) {
+              const dx = 400 - bot.x, dy = 530 - bot.y;
               bot.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
             } else {
               bot.dir = dirs[Math.floor(Math.random() * 4)];
             }
-            bot.aiTimer = 0.55 + Math.random() * 1.1;
+            bot.aiTimer = 0.6 + Math.random() * 1.1;
           }
-
-          let aligned = false;
-          if (nearest) {
-            if (Math.abs(nearest.x - bot.x) < 22) { bot.dir = nearest.y > bot.y ? 'down' : 'up'; aligned = true; }
-            else if (Math.abs(nearest.y - bot.y) < 22) { bot.dir = nearest.x > bot.x ? 'right' : 'left'; aligned = true; }
-          }
-          if (aligned || Math.random() < dt * 1.6) fireFromTank(bot, true);
+          if (Math.random() < dt * 1.8) fireFromTank(bot, true);
         }
       }
 
-      // ================== 7. 键盘 + 全端（安卓/iOS/iPad）虚拟摇杆多点触控 ==================
+      // ================== 7. 键盘 + 横竖屏虚拟摇杆多点触控 ==================
       const keys = { up: false, down: false, left: false, right: false, fire: false };
-
       function triggerDash() {
         if (!me || !me.alive || me.freezeUntil > Date.now()) return;
         const now = Date.now();
         if (now - me.lastDash < 2000) return;
-        me.lastDash = now;
-        me.dashUntil = now + 175;
-        playSfx('dash');
-        broadcastMyState();
-      }
-
-      function sendEmoji(emoji) {
-        if (!me) return;
-        me.emoji = emoji;
-        me.emojiUntil = Date.now() + 2600;
-        broadcastMyState();
+        me.lastDash = now; me.dashUntil = now + 175; playSfx('dash');
       }
 
       window.addEventListener('keydown', (e) => {
@@ -1974,11 +1489,9 @@
         if (k === 'd' || e.key === 'ArrowRight') { keys.right = true; e.preventDefault(); }
         if (e.code === 'Space' || k === 'j') { keys.fire = true; e.preventDefault(); }
         if (e.key === 'Shift' || k === 'k') { triggerDash(); e.preventDefault(); }
+        if (k === 'q') { triggerHalfScreenNuke(); e.preventDefault(); }
+        if (k === 'f') { triggerFortifyBase(false); e.preventDefault(); }
         if (k === 'e') { dropMine(); e.preventDefault(); }
-        if (k === '1') sendEmoji('🔥');
-        if (k === '2') sendEmoji('😂');
-        if (k === '3') sendEmoji('❄️');
-        if (k === '4') sendEmoji('GG');
       });
 
       window.addEventListener('keyup', (e) => {
@@ -1990,336 +1503,165 @@
         if (e.code === 'Space' || k === 'j') keys.fire = false;
       });
 
-      // 自动识别触控设备（完美兼容 iOS、iPadOS 和安卓）
-      const isTouchCapable = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || (navigator.msMaxTouchPoints > 0);
+      const isTouchCapable = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
       let touchHudEnabled = isTouchCapable;
       function applyTouchHud() {
         document.body.classList.toggle('touch-on', touchHudEnabled);
         $('btn-touch-toggle').textContent = touchHudEnabled ? '手柄:开' : '手柄:关';
       }
       applyTouchHud();
+      $('btn-touch-toggle').addEventListener('click', () => { touchHudEnabled = !touchHudEnabled; applyTouchHud(); });
 
-      $('btn-touch-toggle').addEventListener('click', () => {
-        touchHudEnabled = !touchHudEnabled;
-        applyTouchHud();
-      });
-
-      // 虚拟摇杆逻辑（支持独立多点触控 identifier，左手走位同时右手开火毫不冲突）
-      const joyZone = $('joy-zone');
-      const joyKnob = $('joy-knob');
-      let joyTouchId = null;
-      let joyMouseDown = false;
-      const JOY_MAX = 40;
-
-      function updateJoystickFromPoint(clientX, clientY) {
-        const rect = joyZone.getBoundingClientRect();
-        const cx = rect.left + rect.width / 2;
-        const cy = rect.top + rect.height / 2;
-        let dx = clientX - cx;
-        let dy = clientY - cy;
+      const joyZone = $('joy-zone'), joyKnob = $('joy-knob');
+      let joyTouchId = null, joyMouseDown = false;
+      function updateJoy(cx, cy) {
+        const r = joyZone.getBoundingClientRect();
+        let dx = cx - (r.left + r.width / 2), dy = cy - (r.top + r.height / 2);
         const dist = Math.hypot(dx, dy);
-        if (dist > JOY_MAX) {
-          dx = (dx / dist) * JOY_MAX;
-          dy = (dy / dist) * JOY_MAX;
-        }
+        if (dist > 38) { dx = (dx / dist) * 38; dy = (dy / dist) * 38; }
         joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
-
         keys.up = keys.down = keys.left = keys.right = false;
         if (dist > 10) {
-          if (Math.abs(dx) > Math.abs(dy)) {
-            if (dx > 0) keys.right = true; else keys.left = true;
-          } else {
-            if (dy > 0) keys.down = true; else keys.up = true;
-          }
+          if (Math.abs(dx) > Math.abs(dy)) { if (dx > 0) keys.right = true; else keys.left = true; }
+          else { if (dy > 0) keys.down = true; else keys.up = true; }
         }
       }
+      function resetJoy() { joyTouchId = null; joyMouseDown = false; joyKnob.style.transform = 'translate(0,0)'; keys.up = keys.down = keys.left = keys.right = false; }
 
-      function resetJoystick() {
-        joyTouchId = null;
-        joyMouseDown = false;
-        joyKnob.style.transform = 'translate(0px, 0px)';
-        keys.up = keys.down = keys.left = keys.right = false;
-      }
+      joyZone.addEventListener('touchstart', (e) => { e.preventDefault(); initAudio(); if (joyTouchId === null && e.changedTouches[0]) { joyTouchId = e.changedTouches[0].identifier; updateJoy(e.changedTouches[0].clientX, e.changedTouches[0].clientY); } }, { passive: false });
+      joyZone.addEventListener('touchmove', (e) => { e.preventDefault(); for (const t of e.changedTouches) if (t.identifier === joyTouchId) { updateJoy(t.clientX, t.clientY); break; } }, { passive: false });
+      const endJoy = (e) => { for (const t of e.changedTouches) if (t.identifier === joyTouchId) { resetJoy(); break; } };
+      joyZone.addEventListener('touchend', endJoy); joyZone.addEventListener('touchcancel', endJoy);
+      joyZone.addEventListener('mousedown', (e) => { initAudio(); joyMouseDown = true; updateJoy(e.clientX, e.clientY); });
+      window.addEventListener('mousemove', (e) => { if (joyMouseDown) updateJoy(e.clientX, e.clientY); });
+      window.addEventListener('mouseup', () => { if (joyMouseDown) resetJoy(); });
 
-      joyZone.addEventListener('touchstart', (e) => {
-        e.preventDefault();
-        initAudio();
-        if (joyTouchId === null && e.changedTouches.length > 0) {
-          const t = e.changedTouches[0];
-          joyTouchId = t.identifier;
-          updateJoystickFromPoint(t.clientX, t.clientY);
-        }
-      }, { passive: false });
+      // 屏幕横竖屏旋转时自动重置摇杆，防止方向卡死
+      window.addEventListener('orientationchange', () => { resetJoy(); keys.fire = false; });
+      window.addEventListener('resize', () => { resetJoy(); });
 
-      joyZone.addEventListener('touchmove', (e) => {
-        e.preventDefault();
-        for (const t of e.changedTouches) {
-          if (t.identifier === joyTouchId) {
-            updateJoystickFromPoint(t.clientX, t.clientY);
-            break;
-          }
-        }
-      }, { passive: false });
-
-      const endJoyTouch = (e) => {
-        for (const t of e.changedTouches) {
-          if (t.identifier === joyTouchId) { resetJoystick(); break; }
-        }
-      };
-      joyZone.addEventListener('touchend', endJoyTouch);
-      joyZone.addEventListener('touchcancel', endJoyTouch);
-
-      // 也支持鼠标拖动摇杆（方便平板外接鼠标或电脑测试）
-      joyZone.addEventListener('mousedown', (e) => { initAudio(); joyMouseDown = true; updateJoystickFromPoint(e.clientX, e.clientY); });
-      window.addEventListener('mousemove', (e) => { if (joyMouseDown) updateJoystickFromPoint(e.clientX, e.clientY); });
-      window.addEventListener('mouseup', () => { if (joyMouseDown) resetJoystick(); });
-
-      // 右手开火/冲刺/埋雷多点触控按钮
       const fireBtn = $('btn-touch-fire');
       fireBtn.addEventListener('touchstart', (e) => { e.preventDefault(); initAudio(); keys.fire = true; fireBtn.classList.add('pressed'); }, { passive: false });
       fireBtn.addEventListener('touchend', (e) => { e.preventDefault(); keys.fire = false; fireBtn.classList.remove('pressed'); });
       fireBtn.addEventListener('touchcancel', () => { keys.fire = false; fireBtn.classList.remove('pressed'); });
-      fireBtn.addEventListener('mousedown', () => { initAudio(); keys.fire = true; fireBtn.classList.add('pressed'); });
-      fireBtn.addEventListener('mouseup', () => { keys.fire = false; fireBtn.classList.remove('pressed'); });
-
+      $('btn-touch-nuke').addEventListener('touchstart', (e) => { e.preventDefault(); initAudio(); triggerHalfScreenNuke(); }, { passive: false });
+      $('btn-touch-nuke').addEventListener('click', () => { initAudio(); triggerHalfScreenNuke(); });
+      $('btn-touch-fort').addEventListener('touchstart', (e) => { e.preventDefault(); initAudio(); triggerFortifyBase(false); }, { passive: false });
+      $('btn-touch-fort').addEventListener('click', () => { initAudio(); triggerFortifyBase(false); });
       $('btn-touch-dash').addEventListener('touchstart', (e) => { e.preventDefault(); initAudio(); triggerDash(); }, { passive: false });
-      $('btn-touch-dash').addEventListener('click', () => { initAudio(); triggerDash(); });
-
       $('btn-touch-mine').addEventListener('touchstart', (e) => { e.preventDefault(); initAudio(); dropMine(); }, { passive: false });
-      $('btn-touch-mine').addEventListener('click', () => { initAudio(); dropMine(); });
 
-      // 手机一键横屏全屏按钮
-      $('btn-fullscreen').addEventListener('click', async () => {
-        initAudio();
-        try {
-          if (!document.fullscreenElement) {
-            await document.documentElement.requestFullscreen();
-            if (screen.orientation && screen.orientation.lock) {
-              await screen.orientation.lock('landscape').catch(() => {});
-            }
-          } else {
-            await document.exitFullscreen();
-          }
-        } catch (_) {
-          showToast('iOS 请横握手机或在 Safari 分享中「添加到主屏幕」获得全屏体验');
-        }
-      });
-
-      // 移动端菜单抽屉开关
-      const sidebar = $('sidebar');
-      $('btn-menu-toggle').addEventListener('click', () => {
-        sidebar.classList.toggle('open');
-        $('btn-close-menu').style.display = sidebar.classList.contains('open') ? 'inline-block' : 'none';
-      });
-      $('btn-close-menu').addEventListener('click', () => {
-        sidebar.classList.remove('open');
-      });
-
-      // ================== 8. 主循环（物理、冰面漂移、追踪导弹与渲染） ==================
-      let lastTime = performance.now();
-      let netSyncAccum = 0;
-      let botSyncAccum = 0;
-      let uiAccum = 0;
+      // ================== 8. 主循环与渲染 ==================
+      let lastTime = performance.now(), netAccum = 0, botAccum = 0, uiAccum = 0;
 
       function update(dt) {
-        const now = Date.now();
-        const biome = getCurrentBiome();
+        const now = Date.now(), biome = getCurrentBiome();
         if (shakeTime > 0) shakeTime = Math.max(0, shakeTime - dt);
-        if (flashAlpha > 0) flashAlpha = Math.max(0, flashAlpha - dt * 0.9);
+        if (flashAlpha > 0) flashAlpha = Math.max(0, flashAlpha - dt * 0.85);
 
-        // 天气粒子更新
         for (const w of weatherParticles) {
-          w.x += (w.vx + Math.sin(now / 700 + w.phase) * 10) * dt;
-          w.y += w.vy * dt;
-          if (w.x > W) w.x = 0;
-          if (w.x < 0) w.x = W;
-          if (w.y > H) w.y = 0;
+          w.x += w.vx * dt; w.y += w.vy * dt;
+          if (w.x > W) w.x = 0; if (w.x < 0) w.x = W;
+          if (w.y > H) w.y = 0; if (w.y < 0) w.y = H;
         }
 
-        // 1. 本机坦克控制
+        // 更新顶部核爆与加固按钮冷却显示
+        const nukeLeft = Math.max(0, Math.ceil((NUKE_CD - (now - lastNukeTime)) / 1000));
+        $('btn-nuke-top').textContent = nukeLeft > 0 ? `☢️${nukeLeft}s` : '☢️核爆[Q]';
+        $('btn-touch-nuke').innerHTML = nukeLeft > 0 ? `☢️<br/>${nukeLeft}s` : '☢️<br/>核爆';
+        const fortLeft = Math.max(0, Math.ceil((FORT_CD - (now - lastFortTime)) / 1000));
+        $('btn-fort-top').textContent = fortLeft > 0 ? `🛡️${fortLeft}s` : '🛡️加固[F]';
+        $('btn-touch-fort').innerHTML = fortLeft > 0 ? `🛡️<br/>${fortLeft}s` : '🛡️<br/>加固';
+        $('hq-badge').textContent = `🏛️首领:${hqHp}`;
+
         if (me) {
           if (me.recoil > 0) me.recoil = Math.max(0, me.recoil - dt * 25);
-
-          // 更新画布左下武器与Buff状态条
           const activeWp = me.weaponUntil > now ? me.weapon : 'NORMAL';
           $('hud-wp-name').textContent = WEAPON_NAMES[activeWp] || '标准穿甲弹';
           const buffs = [];
           if (me.weaponUntil > now) buffs.push(`${Math.ceil((me.weaponUntil - now) / 1000)}s`);
-          if (me.ghostUntil > now) buffs.push(`👻穿墙 ${Math.ceil((me.ghostUntil - now) / 1000)}s`);
-          if (me.shieldUntil > now) buffs.push(`🛡️护盾 ${Math.ceil((me.shieldUntil - now) / 1000)}s`);
-          if (me.freezeUntil > now) buffs.push(`❄️冰冻中`);
+          if (me.ghostUntil > now) buffs.push(`👻穿墙`);
+          if (hqFortifyUntil > now) buffs.push(`🏰钢墙${Math.ceil((hqFortifyUntil - now) / 1000)}s`);
           $('hud-buff-text').textContent = buffs.join(' | ');
 
           if (!me.alive) {
-            me.vx = 0; me.vy = 0;
             if (now >= me.respawnAt) { respawnTank(me); broadcastMyState(); }
           } else {
-            const centerC = Math.floor((me.x + TANK_SIZE / 2) / TILE);
-            const centerR = Math.floor((me.y + TANK_SIZE / 2) / TILE);
-            const curTile = grid[centerR] ? grid[centerR][centerC] : 0;
+            const cc = Math.floor((me.x + 15) / TILE), cr = Math.floor((me.y + 15) / TILE);
+            const curTile = grid[cr] ? grid[cr][cc] : 0;
             const onIce = biome.id === 'snow' && curTile === 6;
-            const onBoost = biome.id !== 'snow' && curTile === 6;
             const isGhost = me.ghostUntil > now;
 
-            // 幽灵相位结束防卡墙保护
-            if (!isGhost && collidesTank(me.x, me.y, me.id, false)) {
-              const safe = pickSpawnPos(0);
-              me.x = safe.x; me.y = safe.y;
-            }
-
-            // 双子虫洞传送
             if (now > me.portalCd) {
               for (const p of PORTALS) {
-                if (p.c === centerC && p.r === centerR) {
-                  const target = PORTALS[p.pairIdx];
-                  const tx = target.c * TILE + (TILE - TANK_SIZE) / 2;
-                  const ty = target.r * TILE + (TILE - TANK_SIZE) / 2;
-                  if (!collidesTank(tx, ty, me.id, false)) {
-                    spawnParticles(me.x + 15, me.y + 15, p.color, 18, 140);
-                    me.x = tx; me.y = ty; me.portalCd = now + 2200;
-                    spawnParticles(tx + 15, ty + 15, target.color, 18, 140);
-                    playSfx('portal');
-                    broadcastMyState();
-                  }
-                  break;
+                if (p.c === cc && p.r === cr) {
+                  const t = PORTALS[p.pairIdx];
+                  me.x = t.c * TILE + 5; me.y = t.r * TILE + 5; me.portalCd = now + 2200;
+                  playSfx('powerup'); break;
                 }
               }
             }
 
             const prevX = me.x, prevY = me.y;
             let moved = false;
-
             if (me.freezeUntil <= now) {
               const dashing = me.dashUntil > now;
-              let baseSpd = 172;
-              if (dashing) baseSpd = 460;
-              else if (me.speedUntil > now || onBoost || (me.weapon === 'RPD' && me.weaponUntil > now)) baseSpd = 238;
+              const spd = dashing ? 460 : (me.weapon === 'RPD' && me.weaponUntil > now ? 235 : 175);
+              if (dashing || isGhost) afterimages.push({ x: me.x, y: me.y, color: isGhost ? '#fff' : me.color, life: 0.16 });
 
-              if (dashing || isGhost) {
-                afterimages.push({ x: me.x, y: me.y, color: isGhost ? '#ffffff' : me.color, life: 0.16 });
-              }
-
-              let inputDir = null;
-              if (keys.up) inputDir = 'up';
-              else if (keys.down) inputDir = 'down';
-              else if (keys.left) inputDir = 'left';
-              else if (keys.right) inputDir = 'right';
-
-              if (inputDir) {
-                moved = moveTankWithSlide(me, inputDir, baseSpd * dt, dashing, isGhost);
-                if (onIce) {
-                  me.slideVx = inputDir === 'right' ? 140 : (inputDir === 'left' ? -140 : me.slideVx * 0.85);
-                  me.slideVy = inputDir === 'down' ? 140 : (inputDir === 'up' ? -140 : me.slideVy * 0.85);
-                } else {
-                  me.slideVx = 0; me.slideVy = 0;
-                }
+              let dir = null;
+              if (keys.up) dir = 'up'; else if (keys.down) dir = 'down'; else if (keys.left) dir = 'left'; else if (keys.right) dir = 'right';
+              if (dir) {
+                moved = moveTankWithSlide(me, dir, spd * dt, dashing, isGhost);
+                if (onIce) { me.slideVx = dir === 'right' ? 140 : (dir === 'left' ? -140 : me.slideVx * 0.85); me.slideVy = dir === 'down' ? 140 : (dir === 'up' ? -140 : me.slideVy * 0.85); }
+                else { me.slideVx = 0; me.slideVy = 0; }
               } else if (onIce && (Math.abs(me.slideVx) > 8 || Math.abs(me.slideVy) > 8)) {
-                // 雪地冰面真实惯性漂移！
-                const nx = me.x + me.slideVx * dt;
-                const ny = me.y + me.slideVy * dt;
-                if (!collidesTank(nx, me.y, me.id, isGhost)) me.x = nx; else me.slideVx = 0;
-                if (!collidesTank(me.x, ny, me.id, isGhost)) me.y = ny; else me.slideVy = 0;
-                me.slideVx *= 0.92;
-                me.slideVy *= 0.92;
-                moved = true;
+                if (!collidesTank(me.x + me.slideVx * dt, me.y, me.id, isGhost)) me.x += me.slideVx * dt; else me.slideVx = 0;
+                if (!collidesTank(me.x, me.y + me.slideVy * dt, me.id, isGhost)) me.y += me.slideVy * dt; else me.slideVy = 0;
+                me.slideVx *= 0.92; me.slideVy *= 0.92; moved = true;
               }
-
               if (keys.fire) fireFromTank(me, false);
             }
+            me.vx = dt > 0 ? (me.x - prevX) / dt : 0; me.vy = dt > 0 ? (me.y - prevY) / dt : 0;
 
-            // 低血量冒黑烟特效
-            if (me.hp <= 35 && Math.random() < dt * 8) {
-              particles.push({ x: me.x + 15, y: me.y + 15, vx: (Math.random() - 0.5) * 20, vy: -25, life: 0.45, maxLife: 0.45, size: 4, color: '#555' });
-            }
-
-            me.vx = dt > 0 ? (me.x - prevX) / dt : 0;
-            me.vy = dt > 0 ? (me.y - prevY) / dt : 0;
-
-            // 拾取 10 种炫酷道具箱
             for (let i = powerups.length - 1; i >= 0; i--) {
               const p = powerups[i];
               if (rectOverlap(me.x, me.y, TANK_SIZE, TANK_SIZE, p.x, p.y, 24, 24)) {
-                powerups.splice(i, 1);
-                playSfx('powerup');
+                powerups.splice(i, 1); playSfx('powerup');
                 if (p.type === 'HP') { me.hp = Math.min(100, me.hp + 50); addFloatingText(me.x + 15, me.y - 10, '+50 HP', '#00ff9d'); }
-                else if (p.type === 'SHD') { me.shieldUntil = now + 8000; showToast('🛡️ 能量护盾激活 (8s)'); }
-                else if (p.type === 'GHO') { me.ghostUntil = now + 6500; showToast('👻 幽灵相位：6.5秒无视墙壁河流穿行！'); }
-                else if (p.type === 'HOM') { me.weapon = 'HOM'; me.weaponUntil = now + 13000; showToast('🚀 装备：自动追踪导弹！'); }
-                else if (p.type === 'NUKE') { me.weapon = 'NUKE'; me.weaponUntil = now + 15000; showToast('☢️ 装备：战术核爆空袭（开火呼叫轰炸）！'); }
-                else if (p.type === 'ICE') { me.weapon = 'ICE'; me.weaponUntil = now + 13000; showToast('❄️ 装备：极寒冰冻弹（命中冻成冰雕）！'); }
-                else if (p.type === 'LSR') { me.weapon = 'LSR'; me.weaponUntil = now + 12000; showToast('⚡ 装备：轨道贯穿激光炮！'); }
-                else if (p.type === 'SPR') { me.weapon = 'SPR'; me.weaponUntil = now + 12000; showToast('💥 装备：五连扇形霰弹！'); }
-                else if (p.type === 'RIC') { me.weapon = 'RIC'; me.weaponUntil = now + 12000; showToast('🟢 装备：三连反弹跳弹！'); }
-                else if (p.type === 'RPD') { me.weapon = 'RPD'; me.weaponUntil = now + 10000; showToast('🔥 装备：狂暴加特林 + 极速！'); }
+                else if (p.type === 'SHD') { me.shieldUntil = now + 8000; showToast('🛡️ 能量护盾激活'); }
+                else if (p.type === 'GHO') { me.ghostUntil = now + 6500; showToast('👻 幽灵穿墙激活'); }
+                else if (p.type === 'FORT') { triggerFortifyBase(false); }
+                else { me.weapon = p.type; me.weaponUntil = now + 13000; showToast(`装备：${WEAPON_NAMES[p.type]}`); }
                 broadcastEvent('powerup_pick', { powerupId: p.id });
-                broadcastMyState();
               }
             }
 
-            netSyncAccum += dt;
-            if (netSyncAccum >= (moved ? 0.045 : 0.25)) {
-              netSyncAccum = 0;
-              broadcastMyState();
-            }
+            netAccum += dt;
+            if (netAccum >= (moved ? 0.045 : 0.25)) { netAccum = 0; broadcastMyState(); }
           }
         }
 
-        // 2. 远程坦克与远程 AI 平滑预测
-        for (const rt of remotes.values()) {
-          if (typeof rt.tx === 'number') {
-            rt.tx += (rt.vx || 0) * dt; rt.ty += (rt.vy || 0) * dt;
-            rt.x += (rt.tx - rt.x) * Math.min(1, dt * 18);
-            rt.y += (rt.ty - rt.y) * Math.min(1, dt * 18);
-          }
-        }
-        for (const rb of remoteBots.values()) {
-          if (typeof rb.tx === 'number') {
-            rb.x += (rb.tx - rb.x) * Math.min(1, dt * 18);
-            rb.y += (rb.ty - rb.y) * Math.min(1, dt * 18);
-          }
+        for (const rt of remotes.values()) if (typeof rt.tx === 'number') { rt.x += (rt.tx - rt.x) * Math.min(1, dt * 18); rt.y += (rt.ty - rt.y) * Math.min(1, dt * 18); }
+        for (const rb of remoteBots.values()) if (typeof rb.tx === 'number') { rb.x += (rb.tx - rb.x) * Math.min(1, dt * 18); rb.y += (rb.ty - rb.y) * Math.min(1, dt * 18); }
+
+        updateBotsAndWorld(dt);
+        if (myBots.size > 0) { botAccum += dt; if (botAccum >= 0.055) { botAccum = 0; broadcastMyBots(); } }
+
+        // 核爆倒计时引爆
+        for (let i = nukes.length - 1; i >= 0; i--) {
+          nukes[i].timer -= dt;
+          if (nukes[i].timer <= 0) detonateMegaNuke(nukes.splice(i, 1)[0]);
         }
 
-        // 3. 驱动 AI 与道具刷新
-        updateMyBotsAndPowerups(dt);
-        if (myBots.size > 0) {
-          botSyncAccum += dt;
-          if (botSyncAccum >= 0.055) { botSyncAccum = 0; broadcastMyBots(); }
-        }
-
-        // 4. 更新战术核爆空袭倒计时
-        for (let i = airstrikes.length - 1; i >= 0; i--) {
-          airstrikes[i].timer -= dt;
-          if (airstrikes[i].timer <= 0) {
-            const s = airstrikes.splice(i, 1)[0];
-            triggerAirstrikeDetonation(s);
-          }
-        }
-
-        // 5. 感应地雷检测
-        const localOwnedTanks = [me, ...myBots.values()].filter(Boolean);
-        for (let i = mines.length - 1; i >= 0; i--) {
-          const m = mines[i];
-          if (now - m.createdAt < 900) continue;
-          for (const t of localOwnedTanks) {
-            if (t.alive && t.id !== m.ownerId && t.ownerId !== m.ownerId && Math.hypot((t.x + 15) - m.x, (t.y + 15) - m.y) <= 24) {
-              mines.splice(i, 1);
-              spawnKillExplosion(m.x, m.y, '#fcee0a', false);
-              broadcastEvent('mine_boom', { mineId: m.id, x: m.x, y: m.y });
-              applyDamageToLocalEntity(t, 65, m.ownerId, m.ownerName, false, '用感应地雷炸飞了');
-              break;
-            }
-          }
-        }
-
-        // 6. 更新炮弹（含追踪导弹制导逻辑）
+        // 炮弹更新
+        const localOwned = [me, ...myBots.values()].filter(Boolean);
         const allTanks = getAllActiveTanks();
         for (let i = bullets.length - 1; i >= 0; i--) {
-          const b = bullets[i];
-          b.life -= dt;
+          const b = bullets[i]; b.life -= dt;
           if (b.life <= 0) { bullets.splice(i, 1); continue; }
 
           if (b.homing) {
-            // 追踪导弹寻找最近敌人并自动转弯
             let target = null, bestD = 420;
             for (const t of allTanks) {
               if (t.alive && t.id !== b.ownerId && t.ownerId !== b.ownerId) {
@@ -2329,92 +1671,60 @@
             }
             if (target) {
               const spd = Math.hypot(b.vx, b.vy) || 320;
-              const desiredAng = Math.atan2((target.y + 15) - b.y, (target.x + 15) - b.x);
-              const curAng = Math.atan2(b.vy, b.vx);
-              let diff = desiredAng - curAng;
-              while (diff > Math.PI) diff -= Math.PI * 2;
-              while (diff < -Math.PI) diff += Math.PI * 2;
-              const newAng = curAng + Math.max(-4.5 * dt, Math.min(4.5 * dt, diff));
-              b.vx = Math.cos(newAng) * spd;
-              b.vy = Math.sin(newAng) * spd;
+              const des = Math.atan2((target.y + 15) - b.y, (target.x + 15) - b.x), cur = Math.atan2(b.vy, b.vx);
+              let diff = des - cur; while (diff > Math.PI) diff -= Math.PI * 2; while (diff < -Math.PI) diff += Math.PI * 2;
+              const na = cur + Math.max(-4.5 * dt, Math.min(4.5 * dt, diff));
+              b.vx = Math.cos(na) * spd; b.vy = Math.sin(na) * spd;
             }
-            // 导弹尾焰粒子
             particles.push({ x: b.x, y: b.y, vx: 0, vy: 0, life: 0.16, maxLife: 0.16, size: 3, color: '#ff9d00' });
           }
 
           const nx = b.x + b.vx * dt, ny = b.y + b.vy * dt;
-          if (nx < 0 || nx > W || ny < 0 || ny > H) {
-            if (b.bounces > 0) {
-              b.bounces--;
-              if (nx < 0 || nx > W) b.vx = -b.vx;
-              if (ny < 0 || ny > H) b.vy = -b.vy;
-              spawnParticles(b.x, b.y, b.color, 5, 70);
-            } else bullets.splice(i, 1);
-            continue;
-          }
-
+          if (nx < 0 || nx > W || ny < 0 || ny > H) { bullets.splice(i, 1); continue; }
           const c = Math.floor(nx / TILE), r = Math.floor(ny / TILE);
           const tile = grid[r] ? grid[r][c] : 2;
+
+          if (tile === 8) {
+            // 击中首领指挥部！
+            bullets.splice(i, 1);
+            if (b.isBot && (myBots.has(b.ownerId) || isHost)) damageHq(25, b.ownerName, false);
+            else spawnParticles(nx, ny, '#fcee0a', 8, 90);
+            continue;
+          }
           if (tile === 1 || tile === 2 || tile === 5) {
-            const isLocalShooter = b.ownerId === myId || myBots.has(b.ownerId);
-            if (tile === 5) {
-              bullets.splice(i, 1);
-              if (isLocalShooter) triggerBarrelExplosion(c, r, b.ownerId, b.ownerName, true);
-              continue;
-            }
+            const isLocal = b.ownerId === myId || myBots.has(b.ownerId);
+            if (tile === 5) { bullets.splice(i, 1); if (isLocal) triggerBarrelExplosion(c, r, b.ownerId, b.ownerName, true); continue; }
             if (tile === 1) {
-              bullets.splice(i, 1);
-              if (b.ownerId === myId) playSfx('brick');
-              spawnParticles(nx, ny, '#ff9d00', 8, 90);
-              if (isLocalShooter) {
-                const key = `${c},${r}`;
-                const nextHp = (brickHp[key] || 2) - 1;
-                destroyedTiles[key] = nextHp;
-                if (nextHp <= 0) { grid[r][c] = 0; delete brickHp[key]; } else brickHp[key] = nextHp;
-                broadcastEvent('tile_hit', { col: c, row: r, newHp: nextHp });
+              bullets.splice(i, 1); spawnParticles(nx, ny, '#ff9d00', 8, 90);
+              if (isLocal) {
+                const key = `${c},${r}`, nhp = (brickHp[key] || 2) - 1; destroyedTiles[key] = nhp;
+                if (nhp <= 0) { grid[r][c] = 0; delete brickHp[key]; } else brickHp[key] = nhp;
+                broadcastEvent('tile_hit', { col: c, row: r, newHp: nhp });
               }
               continue;
             }
             if (b.bounces > 0) {
               b.bounces--;
-              const prevC = Math.floor(b.x / TILE), prevR = Math.floor(b.y / TILE);
-              if (prevC !== c) b.vx = -b.vx;
-              if (prevR !== r) b.vy = -b.vy;
-              if (prevC === c && prevR === r) { b.vx = -b.vx; b.vy = -b.vy; }
-              if (b.ownerId === myId) playSfx('steel');
-              spawnParticles(b.x, b.y, '#00ff9d', 6, 80);
+              if (Math.floor(b.x / TILE) !== c) b.vx = -b.vx; else b.vy = -b.vy;
               continue;
-            } else {
-              bullets.splice(i, 1);
-              if (b.ownerId === myId) playSfx('steel');
-              spawnParticles(nx, ny, '#00f3ff', 6, 80);
-              continue;
-            }
+            } else { bullets.splice(i, 1); spawnParticles(nx, ny, '#00f3ff', 6, 80); continue; }
           }
 
           b.x = nx; b.y = ny;
-
-          let hitLocal = false;
-          for (const target of localOwnedTanks) {
-            if (target.alive && b.ownerId !== target.id && rectOverlap(b.x - 4, b.y - 4, 8, 8, target.x, target.y, TANK_SIZE, TANK_SIZE)) {
-              bullets.splice(i, 1);
-              applyDamageToLocalEntity(target, b.dmg, b.ownerId, b.ownerName, b.freeze);
-              hitLocal = true;
-              break;
+          let hit = false;
+          for (const t of localOwned) {
+            if (t.alive && b.ownerId !== t.id && rectOverlap(b.x - 4, b.y - 4, 8, 8, t.x, t.y, TANK_SIZE, TANK_SIZE)) {
+              bullets.splice(i, 1); applyDamageToLocalEntity(t, b.dmg, b.ownerId, b.ownerName, b.freeze); hit = true; break;
             }
           }
-          if (hitLocal) continue;
-
+          if (hit) continue;
           for (const rt of [...remotes.values(), ...remoteBots.values()]) {
             if (rt.alive && b.ownerId !== rt.id && rectOverlap(b.x - 4, b.y - 4, 8, 8, rt.x, rt.y, TANK_SIZE, TANK_SIZE)) {
-              bullets.splice(i, 1);
-              spawnParticles(b.x, b.y, rt.color, 8, 90);
-              break;
+              bullets.splice(i, 1); spawnParticles(b.x, b.y, rt.color, 8, 90); break;
             }
           }
         }
 
-        // 7. 特效更新
         for (let i = laserBeams.length - 1; i >= 0; i--) { laserBeams[i].life -= dt; if (laserBeams[i].life <= 0) laserBeams.splice(i, 1); }
         for (let i = particles.length - 1; i >= 0; i--) { const p = particles[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; if (p.life <= 0) particles.splice(i, 1); }
         for (let i = shockwaves.length - 1; i >= 0; i--) { const s = shockwaves[i]; s.life -= dt; s.radius = s.maxRadius * (1 - s.life / s.maxLife); if (s.life <= 0) shockwaves.splice(i, 1); }
@@ -2422,517 +1732,220 @@
         for (let i = afterimages.length - 1; i >= 0; i--) { afterimages[i].life -= dt; if (afterimages[i].life <= 0) afterimages.splice(i, 1); }
 
         uiAccum += dt;
-        if (uiAccum >= 0.4) { uiAccum = 0; renderLeaderboard(); }
+        if (uiAccum >= 0.45) { uiAccum = 0; renderLeaderboard(); }
       }
 
-      function getTopKillerId() {
-        let bestId = null, maxKills = 0;
-        for (const t of getAllActiveTanks()) {
-          if ((t.kills || 0) > maxKills) { maxKills = t.kills; bestId = t.id; }
-        }
-        return bestId;
-      }
-
-      function drawTank(t, isSelf = false, kingId = null) {
+      function drawTank(t, isSelf = false) {
         if (!t || !t.alive) return;
-        const now = Date.now();
-        const cx = t.x + TANK_SIZE / 2, cy = t.y + TANK_SIZE / 2;
-        const tc = Math.floor(cx / TILE), tr = Math.floor(cy / TILE);
-        const inBush = grid[tr] && grid[tr][tc] === 3;
-        const isGhost = t.ghostUntil > now;
-
+        const now = Date.now(), cx = t.x + 15, cy = t.y + 15;
         ctx.save();
-        if (inBush) ctx.globalAlpha = isSelf ? 0.55 : 0.16;
-        if (isGhost) ctx.globalAlpha = 0.45;
-
-        // 真实落地阴影
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
-        ctx.beginPath();
-        ctx.ellipse(cx + 3, cy + 4, 15, 14, 0, 0, Math.PI * 2);
-        ctx.fill();
-
+        if (t.ghostUntil > now) ctx.globalAlpha = 0.45;
+        ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(cx + 3, cy + 4, 15, 14, 0, 0, Math.PI * 2); ctx.fill();
         ctx.translate(cx, cy);
-        const angleMap = { up: 0, right: Math.PI / 2, down: Math.PI, left: -Math.PI / 2 };
-        ctx.rotate(angleMap[t.dir] || 0);
-
-        // 左右履带（带装甲节纹）
-        ctx.fillStyle = '#1b2029';
-        ctx.strokeStyle = '#090c12';
-        ctx.lineWidth = 1.5;
-        ctx.fillRect(-14, -14, 5, 28); ctx.strokeRect(-14, -14, 5, 28);
-        ctx.fillRect(9, -14, 5, 28); ctx.strokeRect(9, -14, 5, 28);
-
-        // 战车装甲主体
-        ctx.fillStyle = t.color;
-        ctx.fillRect(-9, -12, 18, 24);
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
-        ctx.fillRect(-7, -9, 14, 18);
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineWidth = 1;
-        ctx.strokeRect(-9, -12, 18, 24);
-
-        // 炮管（带后坐力收缩动画）
-        const rec = t.recoil || 0;
-        ctx.fillStyle = '#d8e3eb';
-        ctx.fillRect(-2.5, -19 + rec, 5, 15);
-        ctx.fillStyle = t.color;
-        ctx.beginPath();
-        ctx.arc(0, 0, 6.5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
+        ctx.rotate({ up: 0, right: Math.PI / 2, down: Math.PI, left: -Math.PI / 2 }[t.dir] || 0);
+        ctx.fillStyle = '#1b2029'; ctx.fillRect(-14, -14, 5, 28); ctx.fillRect(9, -14, 5, 28);
+        ctx.fillStyle = t.color; ctx.fillRect(-9, -12, 18, 24);
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.strokeRect(-9, -12, 18, 24);
+        ctx.fillStyle = '#e0ecf5'; ctx.fillRect(-2.5, -19 + (t.recoil || 0), 5, 15);
+        ctx.fillStyle = t.color; ctx.beginPath(); ctx.arc(0, 0, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.restore();
 
-        // 护盾光环
         if (t.shieldUntil > now) {
-          ctx.save();
-          ctx.strokeStyle = '#00f3ff';
-          ctx.lineWidth = 2.2;
-          ctx.setLineDash([5, 3]);
-          ctx.beginPath();
-          ctx.arc(cx, cy, 21, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
+          ctx.save(); ctx.strokeStyle = '#00f3ff'; ctx.lineWidth = 2; ctx.setLineDash([5, 3]);
+          ctx.beginPath(); ctx.arc(cx, cy, 21, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
         }
-
-        // 冰冻晶体特效
-        if (t.freezeUntil > now) {
-          ctx.save();
-          ctx.fillStyle = 'rgba(125, 249, 255, 0.45)';
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 2;
-          ctx.fillRect(t.x - 2, t.y - 2, TANK_SIZE + 4, TANK_SIZE + 4);
-          ctx.strokeRect(t.x - 2, t.y - 2, TANK_SIZE + 4, TANK_SIZE + 4);
-          ctx.restore();
-        }
-
-        if (!inBush || isSelf) {
-          ctx.save();
-          ctx.font = 'bold 10px Consolas, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillStyle = '#000';
-          const crown = t.id === kingId ? '👑 ' : '';
-          ctx.fillText(`${crown}${t.name}`, cx + 1, t.y - 9);
-          ctx.fillStyle = '#ffffff';
-          ctx.fillText(`${crown}${t.name}`, cx, t.y - 10);
-
-          const bw = 30, maxHp = t.maxHp || 100;
-          ctx.fillStyle = 'rgba(0,0,0,0.7)';
-          ctx.fillRect(cx - bw / 2, t.y - 7, bw, 4);
-          ctx.fillStyle = (t.hp / maxHp) > 0.4 ? '#00ff9d' : '#ff2a55';
-          ctx.fillRect(cx - bw / 2, t.y - 7, bw * (Math.max(0, t.hp) / maxHp), 4);
-
-          const activeEmoji = isSelf ? (t.emojiUntil > now ? t.emoji : '') : t.emoji;
-          if (activeEmoji) { ctx.font = '15px sans-serif'; ctx.fillText(activeEmoji, cx, t.y - 23); }
-          ctx.restore();
-        }
+        ctx.save();
+        ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillStyle = '#fff'; ctx.fillText(t.name, cx, t.y - 10);
+        ctx.fillStyle = 'rgba(0,0,0,0.7)'; ctx.fillRect(cx - 15, t.y - 7, 30, 4);
+        ctx.fillStyle = t.hp > 40 ? '#00ff9d' : '#ff2a55'; ctx.fillRect(cx - 15, t.y - 7, 30 * (Math.max(0, t.hp) / (t.maxHp || 100)), 4);
+        ctx.restore();
       }
 
       function render() {
-        const now = Date.now();
-        const biome = getCurrentBiome();
+        const now = Date.now(), biome = getCurrentBiome();
         ctx.save();
-        if (shakeTime > 0) ctx.translate((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10);
+        if (shakeTime > 0) ctx.translate((Math.random() - 0.5) * 12, (Math.random() - 0.5) * 12);
 
-        // 1. 绘制预渲染的高清质感地形背景
         ctx.drawImage(groundCanvas, 0, 0);
+        for (const s of scorchMarks) { ctx.fillStyle = `rgba(10,8,6,${s.alpha})`; ctx.beginPath(); ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2); ctx.fill(); }
 
-        // 2. 地面焦痕弹坑
-        for (const s of scorchMarks) {
-          ctx.fillStyle = `rgba(10, 8, 6, ${s.alpha})`;
-          ctx.beginPath(); ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2); ctx.fill();
-        }
-
-        // 3. 底层地形物体（砖墙、雪山岩、河流、冰面、木桥、红油桶）
-        const wave = Math.sin(now / 350) * 3;
+        const hqWallSet = new Set(HQ_WALLS.map(([c, r]) => `${c},${r}`));
         for (let r = 0; r < ROWS; r++) {
           for (let c = 0; c < COLS; c++) {
-            const t = grid[r][c];
-            const x = c * TILE, y = r * TILE;
+            const t = grid[r][c], x = c * TILE, y = r * TILE;
             if (t === 1) {
-              // 可破坏砖石/冰砖掩体
-              const hp = brickHp[`${c},${r}`] || 2;
-              ctx.fillStyle = biome.brickFill;
-              ctx.strokeStyle = biome.brickStroke;
-              ctx.lineWidth = 1.5;
-              ctx.fillRect(x + 2, y + 2, TILE - 4, TILE - 4);
-              ctx.strokeRect(x + 2, y + 2, TILE - 4, TILE - 4);
-              // 砖缝细节
-              ctx.beginPath();
-              ctx.moveTo(x + 2, y + TILE / 2); ctx.lineTo(x + TILE - 2, y + TILE / 2);
-              ctx.moveTo(x + TILE / 2, y + 2); ctx.lineTo(x + TILE / 2, y + TILE / 2);
-              ctx.stroke();
-              if (hp === 1) {
-                // 受损裂纹
-                ctx.strokeStyle = '#111';
-                ctx.beginPath(); ctx.moveTo(x + 8, y + 8); ctx.lineTo(x + 22, y + 20); ctx.lineTo(x + 30, y + 32); ctx.stroke();
-              }
+              ctx.fillStyle = biome.brickFill; ctx.strokeStyle = biome.brickStroke; ctx.lineWidth = 1.5;
+              ctx.fillRect(x + 2, y + 2, TILE - 4, TILE - 4); ctx.strokeRect(x + 2, y + 2, TILE - 4, TILE - 4);
             } else if (t === 2) {
-              // 不可摧毁雪山岩石 / 钢墙
-              ctx.fillStyle = biome.rockFill;
-              ctx.strokeStyle = biome.rockStroke;
+              const isFortWall = hqWallSet.has(`${c},${r}`) && hqFortifyUntil > now;
+              ctx.fillStyle = isFortWall ? 'rgba(252, 238, 10, 0.35)' : biome.rockFill;
+              ctx.strokeStyle = isFortWall ? '#fcee0a' : biome.rockStroke;
               ctx.lineWidth = 2;
-              ctx.fillRect(x + 1, y + 1, TILE - 2, TILE - 2);
-              ctx.strokeRect(x + 1, y + 1, TILE - 2, TILE - 2);
-              // 山峰/金属高光立体切面
-              ctx.fillStyle = biome.id === 'snow' ? 'rgba(255,255,255,0.65)' : 'rgba(255,255,255,0.16)';
-              ctx.beginPath();
-              ctx.moveTo(x + 4, y + TILE - 6);
-              ctx.lineTo(x + TILE / 2, y + 5);
-              ctx.lineTo(x + TILE - 4, y + TILE - 6);
-              ctx.closePath();
-              ctx.fill();
+              ctx.fillRect(x + 1, y + 1, TILE - 2, TILE - 2); ctx.strokeRect(x + 1, y + 1, TILE - 2, TILE - 2);
             } else if (t === 4) {
-              // 动态波光河流
-              ctx.fillStyle = biome.waterFill;
-              ctx.fillRect(x, y, TILE, TILE);
-              ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
-              ctx.lineWidth = 1.5;
-              ctx.beginPath();
-              ctx.moveTo(x + 6 + wave, y + 13); ctx.lineTo(x + 24 + wave, y + 13);
-              ctx.moveTo(x + 14 - wave, y + 27); ctx.lineTo(x + 32 - wave, y + 27);
-              ctx.stroke();
+              ctx.fillStyle = biome.waterFill; ctx.fillRect(x, y, TILE, TILE);
             } else if (t === 5) {
-              // 高爆红油桶
-              ctx.fillStyle = 'rgba(255, 30, 50, 0.85)';
-              ctx.strokeStyle = '#fcee0a';
-              ctx.lineWidth = 2;
+              ctx.fillStyle = 'rgba(255,30,50,0.85)'; ctx.strokeStyle = '#fcee0a'; ctx.lineWidth = 2;
               ctx.beginPath(); ctx.arc(x + 20, y + 20, 13, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-              ctx.fillStyle = '#fff';
-              ctx.font = 'bold 9px Consolas, sans-serif';
-              ctx.textAlign = 'center';
-              ctx.fillText('TNT', x + 20, y + 23);
+              ctx.fillStyle = '#fff'; ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('TNT', x + 20, y + 23);
             } else if (t === 6) {
-              // 雪地滑行冰面 或 加速带
-              if (biome.id === 'snow') {
-                ctx.fillStyle = 'rgba(130, 225, 255, 0.55)';
-                ctx.fillRect(x + 1, y + 1, TILE - 2, TILE - 2);
-                ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
-                ctx.beginPath(); ctx.moveTo(x + 6, y + 14); ctx.lineTo(x + 16, y + 6); ctx.moveTo(x + 22, y + 32); ctx.lineTo(x + 34, y + 20); ctx.stroke();
-              } else {
-                ctx.fillStyle = 'rgba(252, 238, 10, 0.16)';
-                ctx.fillRect(x + 2, y + 2, TILE - 4, TILE - 4);
-                ctx.strokeStyle = 'rgba(252, 238, 10, 0.6)';
-                ctx.strokeRect(x + 6, y + 6, TILE - 12, TILE - 12);
-              }
+              ctx.fillStyle = biome.id === 'snow' ? 'rgba(130,225,255,0.55)' : 'rgba(252,238,10,0.16)';
+              ctx.fillRect(x + 2, y + 2, TILE - 4, TILE - 4);
             } else if (t === 7) {
-              // 过河木桥
-              ctx.fillStyle = '#7d522d';
-              ctx.fillRect(x, y, TILE, TILE);
-              ctx.strokeStyle = '#4a2e16';
-              for (let k = 4; k < TILE; k += 8) { ctx.beginPath(); ctx.moveTo(x, y + k); ctx.lineTo(x + TILE, y + k); ctx.stroke(); }
+              ctx.fillStyle = '#7d522d'; ctx.fillRect(x, y, TILE, TILE);
             }
           }
         }
 
-        // 4. 双子虫洞传送门
-        const rot = (now / 450) % (Math.PI * 2);
-        for (const p of PORTALS) {
-          ctx.save();
-          ctx.translate(p.c * TILE + 20, p.r * TILE + 20);
-          ctx.rotate(rot);
-          ctx.strokeStyle = p.color;
-          ctx.lineWidth = 2.8;
-          ctx.setLineDash([7, 4]);
-          ctx.beginPath(); ctx.arc(0, 0, 16, 0, Math.PI * 2); ctx.stroke();
-          ctx.restore();
-        }
+        // 绘制「首领指挥部 HQ」（底部中央 2 格宽堡垒 + 旋转雷达 + 血条）
+        const hqX = 9 * TILE, hqY = 13 * TILE;
+        ctx.save();
+        ctx.fillStyle = hqHp > 0 ? '#182b45' : '#2a1215';
+        ctx.strokeStyle = hqFortifyUntil > now ? '#fcee0a' : (hqHp > 0 ? '#00f3ff' : '#ff2a55');
+        ctx.lineWidth = 3;
+        ctx.fillRect(hqX + 2, hqY + 2, TILE * 2 - 4, TILE - 4);
+        ctx.strokeRect(hqX + 2, hqY + 2, TILE * 2 - 4, TILE - 4);
+        ctx.fillStyle = '#fcee0a'; ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(hqHp > 0 ? '🏛️ 首领HQ' : '💀 阵亡', hqX + TILE, hqY + 25);
+        // 首领血条
+        ctx.fillStyle = 'rgba(0,0,0,0.8)'; ctx.fillRect(hqX + 6, hqY - 8, TILE * 2 - 12, 6);
+        ctx.fillStyle = hqHp > 120 ? '#00ff9d' : '#ff2a55';
+        ctx.fillRect(hqX + 6, hqY - 8, (TILE * 2 - 12) * (hqHp / HQ_MAX_HP), 6);
+        ctx.restore();
 
-        // 5. 感应地雷
-        for (const m of mines) {
-          const isMine = m.ownerId === myId;
-          ctx.save();
-          ctx.globalAlpha = isMine ? 0.88 : (0.14 + 0.12 * Math.sin(now / 180));
-          ctx.strokeStyle = '#ff2a55';
-          ctx.fillStyle = 'rgba(255, 42, 85, 0.3)';
-          ctx.lineWidth = 1.5;
-          ctx.beginPath(); ctx.arc(m.x, m.y, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.restore();
-        }
-
-        // 6. 10种炫酷道具箱（带呼吸光晕）
-        const puMeta = {
-          HP:   { col: '#00ff9d', txt: '+HP' },
-          SHD:  { col: '#00f3ff', txt: 'SHD' },
-          HOM:  { col: '#ff6a00', txt: '导弹' },
-          NUKE: { col: '#ff2a55', txt: '核爆' },
-          ICE:  { col: '#7df9ff', txt: '冰冻' },
-          GHO:  { col: '#e2e8ff', txt: '穿墙' },
-          LSR:  { col: '#00f3ff', txt: '激光' },
-          SPR:  { col: '#ff00ea', txt: '散弹' },
-          RIC:  { col: '#39ff14', txt: '跳弹' },
-          RPD:  { col: '#fcee0a', txt: '机枪' }
-        };
-        const pulse = 1 + Math.sin(now / 220) * 0.08;
+        // 道具箱
+        const puTxt = { HP: '+HP', SHD: '护盾', HOM: '导弹', ICE: '冰冻', GHO: '穿墙', LSR: '激光', SPR: '散弹', RIC: '跳弹', RPD: '机枪', FORT: '加固' };
         for (const p of powerups) {
-          const meta = puMeta[p.type] || { col: '#fff', txt: p.type };
-          ctx.save();
-          ctx.translate(p.x + 12, p.y + 12);
-          ctx.scale(pulse, pulse);
-          ctx.fillStyle = 'rgba(8, 14, 28, 0.88)';
-          ctx.strokeStyle = meta.col;
-          ctx.lineWidth = 2;
-          ctx.fillRect(-13, -13, 26, 26);
-          ctx.strokeRect(-13, -13, 26, 26);
-          ctx.fillStyle = meta.col;
-          ctx.font = 'bold 10px sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText(meta.txt, 0, 4);
-          ctx.restore();
+          ctx.save(); ctx.fillStyle = 'rgba(8,14,28,0.9)'; ctx.strokeStyle = '#fcee0a'; ctx.lineWidth = 2;
+          ctx.fillRect(p.x, p.y, 26, 26); ctx.strokeRect(p.x, p.y, 26, 26);
+          ctx.fillStyle = '#fcee0a'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(puTxt[p.type] || p.type, p.x + 13, p.y + 16); ctx.restore();
         }
 
-        // 7. 冲刺与幽灵残影
-        for (const a of afterimages) {
-          ctx.save();
-          ctx.globalAlpha = a.life * 2.4;
-          ctx.strokeStyle = a.color;
-          ctx.strokeRect(a.x, a.y, TANK_SIZE, TANK_SIZE);
-          ctx.restore();
-        }
+        drawTank(me, true);
+        for (const rt of remotes.values()) drawTank(rt, false);
+        for (const b of myBots.values()) drawTank(b, false);
+        for (const rb of remoteBots.values()) drawTank(rb, false);
 
-        // 8. 坦克层
-        const kingId = getTopKillerId();
-        drawTank(me, true, kingId);
-        for (const rt of remotes.values()) drawTank(rt, false, kingId);
-        for (const b of myBots.values()) drawTank(b, false, kingId);
-        for (const rb of remoteBots.values()) drawTank(rb, false, kingId);
-
-        // 9. 贯穿激光束
         for (const l of laserBeams) {
-          ctx.save();
-          const ratio = Math.max(0, l.life / l.maxLife);
-          ctx.globalAlpha = ratio;
-          ctx.strokeStyle = '#00f3ff';
-          ctx.shadowColor = '#00f3ff';
-          ctx.shadowBlur = 16;
-          ctx.lineWidth = 10 * ratio;
-          ctx.beginPath(); ctx.moveTo(l.x1, l.y1); ctx.lineTo(l.x2, l.y2); ctx.stroke();
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 3 * ratio;
-          ctx.stroke();
-          ctx.restore();
+          ctx.save(); ctx.strokeStyle = '#00f3ff'; ctx.lineWidth = 8 * (l.life / l.maxLife);
+          ctx.beginPath(); ctx.moveTo(l.x1, l.y1); ctx.lineTo(l.x2, l.y2); ctx.stroke(); ctx.restore();
         }
-
-        // 10. 炮弹与追踪导弹
         for (const b of bullets) {
-          ctx.save();
-          ctx.fillStyle = b.homing ? '#ff6a00' : '#ffffff';
-          ctx.shadowColor = b.color;
-          ctx.shadowBlur = 10;
-          ctx.beginPath();
-          ctx.arc(b.x, b.y, b.homing ? 5 : (b.bounces > 0 ? 4.2 : 3.5), 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
+          ctx.save(); ctx.fillStyle = b.homing ? '#ff6a00' : '#fff'; ctx.beginPath(); ctx.arc(b.x, b.y, b.homing ? 5 : 3.5, 0, Math.PI * 2); ctx.fill(); ctx.restore();
         }
 
-        // 11. 顶层茂密树林/松树（覆盖在坦克上方形成真实隐身遮蔽）
+        // 顶层树林
         for (let r = 0; r < ROWS; r++) {
           for (let c = 0; c < COLS; c++) {
             if (grid[r][c] === 3) {
               const cx = c * TILE + 20, cy = r * TILE + 20;
-              ctx.save();
-              ctx.fillStyle = biome.bushFill;
-              ctx.strokeStyle = biome.bushStroke;
-              ctx.lineWidth = 1.5;
-              // 多圆簇树冠造型
-              ctx.beginPath();
-              ctx.arc(cx - 7, cy - 5, 11, 0, Math.PI * 2);
-              ctx.arc(cx + 8, cy - 4, 10, 0, Math.PI * 2);
-              ctx.arc(cx, cy + 7, 11, 0, Math.PI * 2);
-              ctx.fill();
-              ctx.stroke();
-              ctx.restore();
+              ctx.fillStyle = biome.bushFill; ctx.strokeStyle = biome.bushStroke; ctx.lineWidth = 1.5;
+              ctx.beginPath(); ctx.arc(cx - 6, cy - 4, 11, 0, Math.PI * 2); ctx.arc(cx + 7, cy - 3, 10, 0, Math.PI * 2); ctx.arc(cx, cy + 6, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
             }
           }
         }
 
-        // 12. 战术核爆空袭地面预警红圈
-        for (const s of airstrikes) {
-          const ratio = Math.max(0, s.timer / s.maxTimer);
+        // 半屏超级核爆预警大红圈
+        for (const n of nukes) {
+          const ratio = Math.max(0, n.timer / n.maxTimer);
           ctx.save();
-          ctx.fillStyle = `rgba(255, 42, 85, ${0.15 + (1 - ratio) * 0.25})`;
-          ctx.strokeStyle = '#ff2a55';
-          ctx.lineWidth = 2.5;
-          ctx.beginPath(); ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          // 收缩倒计时内圈
-          ctx.strokeStyle = '#fcee0a';
-          ctx.beginPath(); ctx.arc(s.x, s.y, s.radius * ratio, 0, Math.PI * 2); ctx.stroke();
-          ctx.fillStyle = '#fff';
-          ctx.font = 'bold 13px sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText(`☢️ 空袭 ${s.timer.toFixed(1)}s`, s.x, s.y + 4);
+          ctx.fillStyle = `rgba(255, 42, 85, ${0.12 + (1 - ratio) * 0.25})`;
+          ctx.strokeStyle = '#ff2a55'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(n.x, n.y, n.radius, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = '#fcee0a'; ctx.beginPath(); ctx.arc(n.x, n.y, n.radius * ratio, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = '#fff'; ctx.font = 'bold 18px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(`☢️ 半屏核爆倒计时 ${n.timer.toFixed(1)}s`, n.x, n.y);
           ctx.restore();
         }
 
-        // 13. 冲击波、爆炸粒子与动态天气（雪花/落叶/沙尘）
         for (const s of shockwaves) {
-          ctx.save();
-          ctx.globalAlpha = Math.max(0, s.life / s.maxLife);
-          ctx.strokeStyle = s.color;
-          ctx.lineWidth = 3.5;
-          ctx.beginPath(); ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2); ctx.stroke();
-          ctx.restore();
+          ctx.save(); ctx.globalAlpha = Math.max(0, s.life / s.maxLife); ctx.strokeStyle = s.color; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
         }
         for (const p of particles) {
-          ctx.save();
-          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
-          ctx.fillStyle = p.color;
-          ctx.fillRect(p.x, p.y, p.size, p.size);
-          ctx.restore();
+          ctx.save(); ctx.globalAlpha = Math.max(0, p.life / p.maxLife); ctx.fillStyle = p.color; ctx.fillRect(p.x, p.y, p.size, p.size); ctx.restore();
         }
 
-        // 天气层
+        // 6大场景动态天气
         ctx.save();
         for (const w of weatherParticles) {
-          if (biome.weather === 'snow') {
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
-            ctx.beginPath(); ctx.arc(w.x, w.y, w.size, 0, Math.PI * 2); ctx.fill();
-          } else if (biome.weather === 'leaf') {
-            ctx.fillStyle = 'rgba(130, 220, 90, 0.65)';
-            ctx.fillRect(w.x, w.y, w.size + 1, w.size - 1);
-          } else if (biome.weather === 'sand') {
-            ctx.fillStyle = 'rgba(245, 210, 140, 0.45)';
-            ctx.fillRect(w.x, w.y, w.size * 2.5, 1.5);
-          } else {
-            ctx.fillStyle = 'rgba(0, 243, 255, 0.35)';
-            ctx.fillRect(w.x, w.y, 2, 2);
-          }
+          if (biome.weather === 'snow') { ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.beginPath(); ctx.arc(w.x, w.y, w.size, 0, Math.PI * 2); ctx.fill(); }
+          else if (biome.weather === 'ember') { ctx.fillStyle = 'rgba(255,110,0,0.85)'; ctx.fillRect(w.x, w.y, 3, 3); }
+          else if (biome.weather === 'rain') { ctx.strokeStyle = 'rgba(160,210,255,0.45)'; ctx.beginPath(); ctx.moveTo(w.x, w.y); ctx.lineTo(w.x - 3, w.y + 12); ctx.stroke(); }
+          else if (biome.weather === 'sand') { ctx.fillStyle = 'rgba(245,210,140,0.45)'; ctx.fillRect(w.x, w.y, 8, 1.5); }
+          else { ctx.fillStyle = 'rgba(130,220,90,0.6)'; ctx.fillRect(w.x, w.y, 4, 3); }
         }
         ctx.restore();
 
-        // 14. 战斗飘字
         for (const f of floatingTexts) {
-          ctx.save();
-          ctx.globalAlpha = Math.max(0, f.life / f.maxLife);
-          ctx.font = 'bold 12px Consolas, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillStyle = '#000';
-          ctx.fillText(f.text, f.x + 1, f.y + 1);
-          ctx.fillStyle = f.color;
-          ctx.fillText(f.text, f.x, f.y);
-          ctx.restore();
+          ctx.save(); ctx.globalAlpha = Math.max(0, f.life / f.maxLife); ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+          ctx.fillStyle = f.color; ctx.fillText(f.text, f.x, f.y); ctx.restore();
         }
-
-        if (flashAlpha > 0) {
-          ctx.fillStyle = `rgba(255, 255, 255, ${flashAlpha})`;
-          ctx.fillRect(0, 0, W, H);
-        }
-
-        if (me && !me.alive) {
-          const left = Math.max(0, ((me.respawnAt - now) / 1000)).toFixed(1);
-          ctx.fillStyle = 'rgba(5, 8, 18, 0.7)';
-          ctx.fillRect(0, H / 2 - 34, W, 68);
-          ctx.fillStyle = '#ff2a55';
-          ctx.font = 'bold 20px Consolas, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText(`战车已摧毁 // 正在重建 ${left}s`, W / 2, H / 2 + 7);
-        }
-
+        if (flashAlpha > 0) { ctx.fillStyle = `rgba(255,255,255,${flashAlpha})`; ctx.fillRect(0, 0, W, H); }
         ctx.restore();
       }
 
       function renderLeaderboard() {
-        const list = getAllActiveTanks();
-        list.sort((a, b) => (b.kills || 0) - (a.kills || 0));
-        const kingId = getTopKillerId();
-        const box = $('leaderboard');
-        box.innerHTML = '';
+        const list = getAllActiveTanks().sort((a, b) => (b.kills || 0) - (a.kills || 0));
+        const box = $('leaderboard'); box.innerHTML = '';
         for (const item of list) {
-          const row = document.createElement('div');
-          row.className = 'lb-row';
-          row.style.borderLeftColor = item.color || '#00f3ff';
-          const crown = item.id === kingId ? '👑 ' : '';
-          row.innerHTML = `<div class="lb-name"><span>${crown}${item.name}${item.id === myId ? ' (你)' : ''}</span></div><span style="color:#fcee0a;">${item.kills || 0} 杀</span>`;
+          const row = document.createElement('div'); row.className = 'lb-row'; row.style.borderLeftColor = item.color || '#00f3ff';
+          row.innerHTML = `<div class="lb-name"><span>${item.name}${item.id === myId ? ' (你)' : ''}</span></div><span style="color:#fcee0a;">${item.kills || 0} 杀</span>`;
           box.appendChild(row);
         }
       }
 
       function loop(now) {
-        const dt = Math.min(0.05, (now - lastTime) / 1000);
-        lastTime = now;
-        update(dt);
-        render();
-        requestAnimationFrame(loop);
+        const dt = Math.min(0.05, (now - lastTime) / 1000); lastTime = now;
+        update(dt); render(); requestAnimationFrame(loop);
       }
 
-      // ================== 9. 界面事件绑定与启动 ==================
-      $('in-name').value = myName;
-      $('room-input').value = roomId;
+      // ================== 9. 按钮绑定与启动 ==================
+      $('in-name').value = myName; $('room-input').value = roomId;
+      $('btn-nuke-top').addEventListener('click', () => { initAudio(); triggerHalfScreenNuke(); });
+      $('btn-fort-top').addEventListener('click', () => { initAudio(); triggerFortifyBase(false); });
+      $('btn-add-bot').addEventListener('click', addAiBot);
+      $('btn-quick-bot').addEventListener('click', addAiBot);
+      $('btn-clear-my-bots').addEventListener('click', () => { myBots.clear(); updateBotCountBadge(); broadcastMyBots(); showToast('已清空你的AI'); });
 
-      document.querySelectorAll('.c-dot').forEach((el) => {
-        if (el.dataset.color === myColor) el.classList.add('active');
-        else el.classList.remove('active');
-        el.addEventListener('click', () => {
-          document.querySelectorAll('.c-dot').forEach((c) => c.classList.remove('active'));
-          el.classList.add('active');
-          myColor = el.dataset.color;
-          if (me) { me.color = myColor; broadcastMyState(); }
-        });
+      $('btn-switch-biome').addEventListener('click', () => {
+        hqHp = HQ_MAX_HP; buildMap(Math.floor(Math.random() * 100000), (biomeIdx + 1) % BIOMES.length, {});
+        if (me) respawnTank(me); broadcastWorldSync(true); showToast(`已切换：${getCurrentBiome().label}`);
+      });
+      $('btn-new-map').addEventListener('click', () => {
+        hqHp = HQ_MAX_HP; buildMap(Math.floor(Math.random() * 100000), biomeIdx, {});
+        if (me) respawnTank(me); broadcastWorldSync(true);
       });
 
       $('btn-save-name').addEventListener('click', () => {
-        const val = $('in-name').value.trim();
-        if (!val) return;
-        myName = val;
-        if (me) { me.name = myName; broadcastMyState(); renderLeaderboard(); showToast(`代号已更新为 ${myName}`); }
+        const v = $('in-name').value.trim(); if (!v) return;
+        myName = v; if (me) { me.name = myName; broadcastMyState(); renderLeaderboard(); showToast(`已改名: ${myName}`); }
+      });
+      document.querySelectorAll('.c-dot').forEach((el) => {
+        el.addEventListener('click', () => {
+          document.querySelectorAll('.c-dot').forEach((c) => c.classList.remove('active')); el.classList.add('active');
+          myColor = el.dataset.color; if (me) { me.color = myColor; broadcastMyState(); }
+        });
       });
 
-      document.querySelectorAll('.emoji-btn').forEach((btn) => {
-        btn.addEventListener('click', () => sendEmoji(btn.dataset.emoji));
-      });
-
-      $('btn-switch-room').addEventListener('click', async () => {
-        const nextRoom = sanitizeRoom($('room-input').value);
-        if (nextRoom === roomId) return;
-        createMyTank();
-        await connectRoom(nextRoom);
-        showToast(`已进入房间 ${nextRoom}`);
-      });
-
-      $('btn-add-bot').addEventListener('click', addAiBot);
-      $('btn-quick-bot').addEventListener('click', addAiBot);
-      $('btn-clear-my-bots').addEventListener('click', clearMyBots);
-
-      function triggerMapChange(nextBiomeIdx, nextSeed) {
-        powerups.length = 0; mines.length = 0; airstrikes.length = 0;
-        buildMap(nextSeed, nextBiomeIdx, {});
-        if (me) respawnTank(me);
-        for (const bot of myBots.values()) respawnTank(bot);
-        broadcastMyState();
-        broadcastMyBots();
-        broadcastWorldSync(true);
-        showToast(`已切换战场：${getCurrentBiome().label}`);
-      }
-
-      $('btn-switch-biome').addEventListener('click', () => {
-        triggerMapChange((biomeIdx + 1) % BIOMES.length, Math.floor(Math.random() * 100000));
-      });
-
-      $('btn-new-map').addEventListener('click', () => {
-        triggerMapChange(biomeIdx, Math.floor(Math.random() * 100000));
-      });
-
+      $('btn-switch-room').addEventListener('click', () => connectRoom($('room-input').value));
       $('btn-invite').addEventListener('click', async () => {
-        const base = window.location.href.split('?')[0];
-        const url = roomId === DEFAULT_ROOM ? base : `${base}?room=${encodeURIComponent(roomId)}`;
-        try {
-          await navigator.clipboard.writeText(url);
-          showToast('已复制同房联机链接，好友点开即战！');
-        } catch (_) {
-          window.prompt('复制联机链接：', url);
-        }
+        const url = `${window.location.href.split('?')[0]}?room=${encodeURIComponent(roomId)}`;
+        try { await navigator.clipboard.writeText(url); showToast('已复制同房联机链接'); } catch (_) { window.prompt('复制链接：', url); }
+      });
+      $('btn-bgm').addEventListener('click', () => { initAudio(); bgmOn = !bgmOn; $('btn-bgm').textContent = `BGM:${bgmOn ? '开' : '关'}`; });
+      $('btn-sfx').addEventListener('click', () => { initAudio(); sfxOn = !sfxOn; $('btn-sfx').textContent = `音效:${sfxOn ? '开' : '关'}`; });
+      $('btn-fullscreen').addEventListener('click', async () => {
+        initAudio();
+        try { if (!document.fullscreenElement) await document.documentElement.requestFullscreen(); else await document.exitFullscreen(); }
+        catch (_) { showToast('iOS 请横握手机畅玩'); }
       });
 
-      $('btn-bgm').addEventListener('click', () => {
-        initAudio();
-        bgmOn = !bgmOn;
-        $('btn-bgm').textContent = `BGM:${bgmOn ? '开' : '关'}`;
-      });
-
-      $('btn-sfx').addEventListener('click', () => {
-        initAudio();
-        sfxOn = !sfxOn;
-        $('btn-sfx').textContent = `音效:${sfxOn ? '开' : '关'}`;
-      });
+      const sidebar = $('sidebar');
+      $('btn-menu-toggle').addEventListener('click', () => { sidebar.classList.toggle('open'); $('btn-close-menu').style.display = sidebar.classList.contains('open') ? 'inline-block' : 'none'; });
+      $('btn-close-menu').addEventListener('click', () => sidebar.classList.remove('open'));
 
       window.addEventListener('pointerdown', initAudio, { once: true });
 
@@ -2943,15 +1956,7 @@
       if (window.supabase && typeof window.supabase.createClient === 'function') {
         sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
         connectRoom(roomId);
-      } else {
-        setTimeout(() => {
-          if (window.supabase && typeof window.supabase.createClient === 'function') {
-            sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-            connectRoom(roomId);
-          }
-        }, 1000);
       }
-
       requestAnimationFrame(loop);
     })();
   </script>
